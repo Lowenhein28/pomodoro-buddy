@@ -26,11 +26,27 @@ body {
 .app {
   max-width: 420px;
   margin: 0 auto;
-  padding: 32px 20px 24px;
+  padding: 8px 20px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
+
+/* Top bar: name on the left, Mute and Settings on the right */
+.topbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #EBD9C2;
+}
+.brand { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; }
+.topbar-btns { display: flex; gap: 6px; }
+.topbar .quiet { padding: 8px 12px; background: #FBE3C8; color: #3A2418; }
+.topbar .quiet:hover { background: #F6D5B0; text-decoration: none; }
 
 /* Mode tabs */
 .tabs {
@@ -162,7 +178,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid #3A2418; outline-
 
 .stats { margin: 18px 0 0; font-size: 14px; color: #8F5539; text-align: center; }
 
-.footer { display: flex; gap: 4px; margin-top: 14px; }
 .quiet {
   min-height: 44px;
   padding: 8px 14px;

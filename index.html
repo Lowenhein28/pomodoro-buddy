@@ -9,7 +9,13 @@
 </head>
 <body>
   <main class="app">
-    <h1 class="sr-only">Pomodoro Buddy</h1>
+    <header class="topbar">
+      <h1 class="brand">Pomodoro Buddy</h1>
+      <div class="topbar-btns">
+        <button id="btn-mute" class="quiet" type="button">Mute</button>
+        <button id="btn-settings" class="quiet" type="button">Settings</button>
+      </div>
+    </header>
 
     <div class="tabs" role="group" aria-label="Timer">
       <button id="tab-focus" class="tab" type="button" aria-pressed="true">Pomodoro</button>
@@ -52,11 +58,6 @@
     <div id="comebacks" class="comebacks" lang="tl"></div>
 
     <p id="stats" class="stats" hidden></p>
-
-    <div class="footer">
-      <button id="btn-mute" class="quiet" type="button">Mute</button>
-      <button id="btn-settings" class="quiet" type="button">Settings</button>
-    </div>
   </main>
 
   <dialog id="settings" class="settings" aria-labelledby="settings-title">
