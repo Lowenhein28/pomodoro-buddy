@@ -24,12 +24,12 @@
       lines: [
         'Gising ka pa? Ako antok na antok na, ha.',
         'Ganitong oras? Sigurado ka bang deadline \'to at hindi kape lang?',
-        'Hatinggabi na. Kahit kamatis, natutulog din.',
-        'Uy, madaling-araw na. Kaya mo pa ba o ako lang ang pagod?',
+        'Ang lalim na ng gabi. Kahit kamatis, natutulog din.',
+        'Uy, ang tahimik na ng paligid. Kaya mo pa ba o ako lang ang pagod?',
         'Night owl ka talaga. Sana may sahod \'to.',
         'Tulog na nga tayo. Charot, sige na, isang round lang.',
         'Ang dilim na sa labas. Ikaw na lang ang may ilaw.',
-        'Madaling-araw na, di ba? Bukas na lang \'yan, promise.',
+        'Gabi na gabi na, di ba? Bukas na lang \'yan, ako na ang magpapaalala.',
         'Ako nga halos nakapikit na, ikaw gising pa. Bilib ako.'
       ],
       comebacks: [
@@ -61,12 +61,12 @@
         'Ilang beses ka na ba titigil? {n} na, ha.',
         'Uy, pause {n}. May kausap ka ba o may pinapanood?',
         '{n} na. Tumigil na ang oras, pero ikaw ba, nagtatrabaho?',
-        'Pause pa more. {n} na yan, wala pa tayong napupuntahan.',
+        'Pause pa more. {n} na yan, may kinokolekta ka bang pause?',
         'Pang-{n} na. Sinusubukan mo ba ang pasensya ko?',
         'Hay, pause {n}. Sige, hihintayin kita. Gaya ng dati.'
       ],
       comebacks: [
-        { label: '5 minutes lang eh', reply: 'Sabi mo rin \'yan kanina. Tatlong beses.', mood: 'smug' },
+        { label: '5 minutes lang eh', reply: 'Ganyan din ang sabi mo kanina. Ilang beses na ba?', mood: 'smug' },
         { label: 'May kailangan lang akong sagutin', reply: 'Sino, si crush? Pakisabi hi.', mood: 'smug' },
         { label: 'Ikaw nga tamad', reply: 'Kamatis ako. Hindi ako tamad, hinog lang.', mood: 'proud' }
       ]
@@ -103,7 +103,7 @@
       mood: 'proud',
       lines: [
         '{n} rounds na walang skip sa break! Sino ka ba?',
-        'Pang-{n} na round mo \'yan ngayong araw. Ikaw na talaga.',
+        '{n} rounds na sunod-sunod, hindi ka nag-skip ng break. Ikaw na talaga.',
         '{n} sunod-sunod! Hindi ako nagrereklamo, ha.',
         'On fire ka! {n} rounds na walang palya.',
         '{n} na! Baka ikaw na ang bagong motivation ko.',
@@ -131,12 +131,12 @@
       mood: 'proud',
       lines: [
         'Long break na! Deserve mo \'to, promise.',
-        'Ang dami mo nang natapos. Ikaw na ang MVP, pahinga ka muna.',
+        'Natapos mo ang set. Ikaw na ang MVP, pahinga ka muna.',
         'Mahabang pahinga, kain ka muna. Libre ko yung tubig.',
-        'Grabe, ang dami mong nagawa! Tumayo ka, mag-unat, huminga.',
-        'Ang haba ng tinahak mo. Kape o merienda muna.',
+        'Grabe, natapos mo ang buong set! Tumayo ka, mag-unat, huminga.',
+        'Kape o merienda muna. Long break \'to, hindi pang-scroll.',
         'Mahaba-habang break \'to! Wag mo munang buksan ang laptop.',
-        'Ayan, tapos na ang set. Maglakad-lakad ka muna.',
+        'Ayan, kumpleto na ang set. Maglakad-lakad ka muna.',
         'Pahinga ka na. Seryoso, wag kang magtrabaho dito.',
         'Long break! Ako na ang bahala sa timer, ikaw bahala sa sarili mo.'
       ]
@@ -145,13 +145,13 @@
       mood: 'focused',
       lines: [
         'Tapos na ang pahinga. Balik tayo sa trabaho.',
-        'Ayan, recharged ka na. Tara, isa pang round.',
+        'Ayan, sana recharged ka na. Tara, isa pang round.',
         'Okay, break over. Wag ka nang umangal.',
         'Balik na tayo. Mamaya ulit ang pahinga.',
-        'Ang lakas mo na ulit ah. Simulan na natin.',
+        'Sana malakas ka na ulit. Simulan na natin.',
         'Sapat na ang tulog-tulugan. Focus time na.',
         'Tapos na ang chika. Game ulit.',
-        'Nakapahinga ka na, wala nang dahilan.',
+        'Tapos na ang break, wala nang dahilan.',
         'Isa pa nga. Kaya mo \'yan, dali.'
       ]
     },
@@ -163,15 +163,15 @@
         'Hoy, break yan, hindi optional.',
         'Walang break? Robot ka ba talaga?',
         'Ay, skip! Matigas ang ulo mo, ha.',
-        'Hindi ka umupo man lang? Ang sipag, nakakatakot.',
-        'Kailangan mo ng pahinga. Hindi pwedeng puro ikaw lang.',
+        'Ang sipag mo naman, nakakatakot.',
+        'Kailangan mo ng pahinga. Hindi pwedeng puro trabaho lang.',
         'Break skipped. Mamaya ka magrereklamo ng pagod, ha.',
-        'Grabe ka sa sarili mo. Kahit isang minuto lang sana.'
+        'Grabe ka sa sarili mo. Pahinga rin minsan.'
       ],
       comebacks: [
         { label: 'Hindi ako pagod', reply: 'Hindi pa. Hintay ka lang mamaya.', mood: 'smug' },
         { label: 'Kaya ko pa', reply: 'Sige, ipakita mo. Pero ako ang magbibilang ng reklamo mo.', mood: 'smug' },
-        { label: 'Ang kulit mo', reply: 'Kamatis ako, makulit talaga kami. Pero kita mo, tama ako.', mood: 'proud' }
+        { label: 'Ang kulit mo', reply: 'Kamatis ako, makulit talaga kami. Pero para sa\'yo naman \'to.', mood: 'proud' }
       ]
     },
     breakSkippedAgain: {
@@ -179,7 +179,7 @@
       lines: [
         'Skip na naman?! Ako na ang napapagod para sayo.',
         'Ilang beses mo na akong tinanggihan. Break lang naman \'to.',
-        'Hay naku. Ako pa ang pagod para sayo.',
+        'Hay naku. Hindi robot ang katawan mo, ha.',
         'Hindi ka talaga nagpapahinga. Sige, bahala ka.',
         'Skip ulit? Sige, ikaw ang boss. Pero pahinga naman.',
         'Ang tigas ng ulo mo. Kamatis na ang sumusuko.',
@@ -196,39 +196,39 @@
     focusSkipped: {
       mood: 'smug',
       lines: [
-        'Skip agad? Ang bilis mong magdesisyon.',
-        'Uy, umatras ka ba? Hindi pa nga tayo nagkakaalaman.',
-        'Sinukuan mo na agad? Sayang, sayang.',
-        'Ang bilis mong sumuko. May record ka ba?',
+        'Skip na? Anong nangyari, may sumingit ba?',
+        'Uy, umatras ka ba? Sabihin mo lang kung bakit.',
+        'Ibinaba mo na ang round? Sayang, sayang.',
+        'Skip ng focus. May emergency ba o chika lang?',
         'Tapos na? Parang may kulang pa, ah.',
-        'Hindi mo man lang sinubukan. Charot, nagbibiro lang ako.',
-        'Skip focus! Anong plano, magpahinga agad?',
+        'Kunwari hindi ako nasaktan. Charot, nagbibiro lang ako.',
+        'Skip focus! Anong plano, magpahinga na?',
         'Ay, shortcut. Sana may pupuntahan ang shortcut mo.',
         'Okay lang, bawi ka sa susunod. Pero bawi talaga ha.'
       ],
       comebacks: [
         { label: 'Hindi ako handa', reply: 'Walang handa sa trabaho. Basta gawin lang.', mood: 'smug' },
         { label: 'Nagbago isip ko', reply: 'Lagi naman. Pero ayos, balik ka lang.', mood: 'smug' },
-        { label: 'Sinubukan ko naman', reply: 'Ayan, may effort. Konti nga lang, pero effort.', mood: 'proud' }
+        { label: 'Sinubukan ko naman', reply: 'Sige, naniniwala ako. Sa susunod, tapusin mo naman.', mood: 'proud' }
       ]
     },
     overtime1: {
       mood: 'smug',
       lines: [
-        'Isang minuto na lang yang lampas. Hindi pa naman huli.',
+        'Isang minuto pa lang ang lampas. Hindi pa naman huli.',
         'Ayan, tapos na ang oras. Magsisimula ka na ba?',
         'Uy, one minute na overtime. Ayos lang yan, wag lang lumala.',
-        'Tapos na ang oras. Ikaw na ang susunod, ha.',
-        'One minute na. Sino ang magtatapos ng overtime, ikaw o ako?',
+        'Tapos na ang break. Ikaw na ang magsisimula, ha.',
+        'One minute na. Sino ang unang susuko, ikaw o ang timer?',
         'Medyo late ka na. Pero hindi pa tayo galit.',
-        'Overtime na ng isang minuto. Parang bilang ng pasensya ko.',
+        'Isang minuto na ang lampas. Humihinga pa naman ako, pero konti na lang.',
         'Hinihintay lang kita. Konti pa lang naman.',
-        'Break na nga, ba\'t nakatingin ka lang?'
+        'Tapos na ang break, ba\'t nakatingin ka lang?'
       ],
       comebacks: [
-        { label: 'Isa pang minuto', reply: 'Isa pang minuto, tapos isa pa. Kilala na kita.', mood: 'smug' },
+        { label: 'Isa pang minuto', reply: 'Isa pang minuto, tapos isa pa. Alam ko na ang takbo mo.', mood: 'smug' },
         { label: 'Tinatapos ko lang', reply: 'Siguro. Pero ako ang timer, hindi ikaw.', mood: 'smug' },
-        { label: 'Hindi ko narinig', reply: 'Eh di sorry, ang ingay ko talaga. Trabaho ko \'yon.', mood: 'proud' }
+        { label: 'Hindi ko narinig', reply: 'Eh di ngayon, narinig mo na. Balik na tayo.', mood: 'proud' }
       ]
     },
     overtime3: {
@@ -239,7 +239,7 @@
         'Ayan, three minutes na. Nasaan ka ba talaga?',
         'Hindi mo ako naririnig? Overtime na ng tatlong minuto.',
         'Tatlong minuto na. Ang tigas ng ulo, di ba?',
-        'Ang tagal mo naman. Break na nga eh.',
+        'Ang tagal mo naman. Tapos na nga ang break eh.',
         'Alam mo, tatlong minuto lang pero nakakainis na.',
         'Nakakahiya sa timer. Tatlong minuto, wala man lang action.',
         'Uy, gumalaw ka na. Three minutes na itong sinasayang mo.'
@@ -253,7 +253,7 @@
     overtime7: {
       mood: 'annoyed',
       lines: [
-        'Seven minutes over. Break pa ba \'to o resignation na?',
+        'Seven minutes over. Nagpapahinga ka pa ba o nag-resign na?',
         'Pito na! Pito! Alam mo ba kung ilang beses akong pumula?',
         'Seven minutes. Pwede na akong maging sarsa sa kahihintay.',
         'Hoy, pitong minuto na! Gising ka ba o nakahiga na?',

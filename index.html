@@ -12,7 +12,7 @@
     <h1 class="sr-only">Pomodoro Buddy</h1>
 
     <div class="bubble-wrap">
-      <p id="bubble" class="bubble" aria-live="polite">Tara, trabaho na.</p>
+      <p id="bubble" class="bubble" lang="tl" aria-live="polite">Tara, trabaho na.</p>
     </div>
 
     <svg id="face" class="face" data-mood="idle" viewBox="0 0 130 130" width="160" height="160" role="img" aria-labelledby="face-title">
@@ -43,7 +43,7 @@
       <button id="btn-skip" class="btn alt" type="button" hidden>Skip</button>
     </div>
 
-    <div id="comebacks" class="comebacks"></div>
+    <div id="comebacks" class="comebacks" lang="tl"></div>
 
     <p id="stats" class="stats" hidden></p>
 
@@ -54,6 +54,7 @@
   </main>
 
   <dialog id="settings" class="settings" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog" novalidate>
     <h2 id="settings-title">Settings</h2>
     <div class="field">
       <label for="set-focus">Focus (minutes)</label>
@@ -71,11 +72,13 @@
       <label for="set-rounds">Rounds before long break</label>
       <input id="set-rounds" type="number" inputmode="numeric" min="1" max="12" step="1" value="4">
     </div>
+    <p class="note">Changes apply from the next round or break.</p>
     <div class="settings-btns">
-      <button id="btn-save" class="btn" type="button">Save</button>
+      <button id="btn-save" class="btn" type="submit">Save</button>
       <button id="btn-cancel" class="quiet" type="button">Cancel</button>
       <button id="btn-reset" class="btn alt" type="button">Reset everything</button>
     </div>
+    </form>
   </dialog>
 
   <script src="timer.js"></script>

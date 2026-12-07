@@ -5,7 +5,8 @@
   const FALLBACK_GREETING = 'Tara, trabaho na.';
   let buddy = null;
 
-  // The single place that asks the buddy for a reaction. Swap point for AI later.
+  // All dialogue goes through here. For AI replies later, keep buddy.react for the stats and
+  // the choice of situation, and replace only where the line text comes from.
   function say(event) { return buddy ? buddy.react(event) : null; }
 
   function load() {
@@ -24,7 +25,7 @@
       bubble: $('bubble'), face: $('face'), time: $('time'), mode: $('mode'),
       main: $('btn-main'), skip: $('btn-skip'), comebacks: $('comebacks'), stats: $('stats'),
       mute: $('btn-mute'), settings: $('btn-settings'), dialog: $('settings'),
-      save: $('btn-save'), cancel: $('btn-cancel'), reset: $('btn-reset'),
+      form: $('settings-form'), cancel: $('btn-cancel'), reset: $('btn-reset'),
       inputs: {
         focusMin: $('set-focus'), shortMin: $('set-short'),
         longMin: $('set-long'), roundsBeforeLong: $('set-rounds'),
@@ -65,6 +66,7 @@
           el.bubble.textContent = c.reply;
           PB.renderFace(el.face, c.mood);
           clearComebacks();
+          el.main.focus();
         });
         el.comebacks.appendChild(b);
       }
@@ -88,7 +90,25 @@
         if (tone) sound.play(tone);
       }
       if (events.length) save();
+      schedule();
       render();
+    }
+
+    // Browsers slow the 250ms interval in a hidden tab, so also wake up exactly when the next
+    // thing is due (end of the phase, or the next overtime mark).
+    let wake = null;
+    function schedule() {
+      root.clearTimeout(wake);
+      wake = null;
+      const s = timer.getState();
+      let delay = null;
+      if (s.status === 'running') {
+        delay = s.remainingMs;
+      } else if (s.status === 'overtime') {
+        const mark = [1, 3, 7].find((m) => m * 60000 > s.overtimeMs);
+        if (mark) delay = mark * 60000 - s.overtimeMs;
+      }
+      if (delay !== null) wake = root.setTimeout(tickAll, delay + 30);
     }
 
     // Drain the clock: one tick makes one phase change, a long sleep needs several.
@@ -103,8 +123,8 @@
     }
 
     function pad(n) { return String(n).padStart(2, '0'); }
-    function clock(ms) {
-      const total = Math.ceil(ms / 1000);
+    function clock(ms, round) {
+      const total = round(ms / 1000);
       return pad(Math.floor(total / 60)) + ':' + pad(total % 60);
     }
 
@@ -112,13 +132,15 @@
       const s = timer.getState();
       const over = s.status === 'overtime';
       const isBreak = s.phase !== 'focus';
-      const text = over ? '+' + clock(s.overtimeMs) : clock(s.remainingMs);
+      const text = over ? '+' + clock(s.overtimeMs, Math.floor) : clock(s.remainingMs, Math.ceil);
       el.time.textContent = text;
       el.time.classList.toggle('over', over);
-      el.mode.textContent = over ? 'Break is over'
+      const paused = s.status === 'paused';
+      el.mode.textContent = (over ? 'Break is over'
         : s.phase === 'focus' ? 'Focus · round ' + s.round
-        : s.phase === 'short' ? 'Short break' : 'Long break';
+        : s.phase === 'short' ? 'Short break' : 'Long break') + (paused ? ' · Paused' : '');
       doc.title = over ? text + ' · Break over' : s.status === 'idle' ? 'Pomodoro Buddy'
+        : paused ? text + ' · Paused'
         : text + ' · ' + (isBreak ? 'Break' : 'Focus');
       el.main.textContent = { idle: 'Start', running: 'Pause', paused: 'Resume', overtime: 'Start focus' }[s.status];
       el.skip.hidden = s.status === 'idle' || over;
@@ -147,7 +169,8 @@
     }
     el.settings.addEventListener('click', () => { fillInputs(); el.dialog.showModal(); });
     el.cancel.addEventListener('click', () => el.dialog.close());
-    el.save.addEventListener('click', () => {
+    el.form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
       const raw = {};
       for (const k of Object.keys(el.inputs)) raw[k] = el.inputs[k].value;
       Object.assign(durations, PB.clampDurations(raw));
@@ -158,7 +181,7 @@
       el.dialog.close();
     });
     el.reset.addEventListener('click', () => {
-      if (!root.confirm('Burahin lahat ng record mo?')) return;
+      if (!root.confirm('Burahin lahat? Pati settings at streak mo, balik sa umpisa.')) return;
       try { root.localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
       root.location.reload();
     });
@@ -166,8 +189,7 @@
     // Opener: at most once a day, so the real Start press stays quiet afterwards.
     const opener = PB.say({ type: 'focusStart', round: 1 });
     if (opener && opener.text) {
-      el.bubble.textContent = opener.text;
-      PB.renderFace(el.face, opener.mood);
+      show(opener);
     } else {
       el.bubble.textContent = FALLBACK_GREETING;
     }
@@ -175,6 +197,9 @@
     render();
 
     root.setInterval(() => tickAll(), 250);
+    doc.addEventListener('visibilitychange', () => {
+      if (!doc.hidden) tickAll();
+    });
   }
 
   if (typeof document !== 'undefined') {

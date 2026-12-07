@@ -177,10 +177,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid #3A2418; outline-
   font-family: inherit;
   font-size: 16px;
 }
+.note { margin: 4px 0 0; font-size: 14px; color: #8F5539; }
 .settings-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
 @media (prefers-reduced-motion: reduce) {
   .face .bob, .face.pop .tomato { animation: none; }
 }
 
-.time.over { color: #E4553B; }
+.time.over { color: #D9482F; }

@@ -305,3 +305,30 @@ test('late today does not block tomorrow night', () => {
   clock = at(2026, 12, 8, 23, 30);
   assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'late');
 });
+
+test('breakStart long is silent right after focusSkipped, but speaks after focusDone', () => {
+  const b = make();
+  assert.ok(b.react({ type: 'focusSkipped', round: 4 }));
+  assert.equal(b.react({ type: 'breakStart', phase: 'long' }), null);
+  b.react({ type: 'focusDone', round: 4, pauses: 1 });
+  assert.equal(b.react({ type: 'breakStart', phase: 'long' }).text, 'long');
+});
+
+test('late is spoken once per night, even across midnight', () => {
+  clock = at(2026, 12, 7, 23, 30);
+  const b = make();
+  assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'late');
+  clock = at(2026, 12, 8, 0, 30);
+  assert.notEqual(b.react({ type: 'focusStart', round: 2 })?.text, 'late');
+  clock = at(2026, 12, 8, 23, 30);
+  assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'late');
+});
+
+test('skipsInRow resets at day rollover', () => {
+  const b = make();
+  b.react({ type: 'breakSkipped', phase: 'short' });
+  assert.equal(b.getStats().skipsInRow, 1);
+  clock = at(2026, 12, 8);
+  assert.equal(b.react({ type: 'breakSkipped', phase: 'short' }).text, 'skip');
+  assert.equal(b.getStats().skipsInRow, 1);
+});

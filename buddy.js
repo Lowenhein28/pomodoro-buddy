@@ -50,6 +50,7 @@
     const now = o.now || (() => new Date());
     const stats = normalizeStats(o.stats);
     let lastText = null;
+    let lastType = null;
 
     function speak(situation, n) {
       const entry = lines[situation];
@@ -66,17 +67,22 @@
       if (!event || typeof event !== 'object') return null;
       const date = now();
       const today = dayString(date);
+      // One night = one key: the local date 5 hours ago (23:30 and 00:30 share it).
+      const night = dayString(new Date(date.getTime() - 5 * 3600000));
+      const prev = lastType;
+      lastType = event.type;
       if (stats.day !== today) {
         stats.roundsToday = 0;
         stats.cleanStreakToday = 0;
+        stats.skipsInRow = 0;
         stats.day = today;
       }
 
       switch (event.type) {
         case 'focusStart': {
           const h = date.getHours();
-          if ((h === 23 || h <= 4) && stats.lateDay !== today) {
-            stats.lateDay = today;
+          if ((h === 23 || h <= 4) && stats.lateDay !== night) {
+            stats.lateDay = night;
             return speak('late', 0);
           }
           if (stats.openerDay === today) return null;
@@ -112,6 +118,7 @@
           return speak('focusDone', 0);
         }
         case 'breakStart':
+          if (prev === 'focusSkipped') return null;
           return event.phase === 'long' ? speak('longBreak', 0) : null;
         case 'breakDone':
           stats.skipsInRow = 0;
