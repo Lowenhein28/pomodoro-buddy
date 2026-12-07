@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pomodoro Buddy</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <h1 class="sr-only">Pomodoro Buddy</h1>
+
+    <div class="bubble-wrap">
+      <p id="bubble" class="bubble" aria-live="polite">Tara, trabaho na.</p>
+    </div>
+
+    <svg id="face" class="face" data-mood="idle" viewBox="0 0 130 130" width="160" height="160" role="img" aria-labelledby="face-title">
+      <title id="face-title">Kamatis, your tomato buddy</title>
+      <ellipse cx="65" cy="122" rx="38" ry="5" fill="#EBD9C2"/>
+      <g class="bob">
+        <g class="tomato">
+          <path d="M65 26c34 0 52 20 52 46s-20 44-52 44-52-18-52-44 18-46 52-46z" fill="#E4553B"/>
+          <path d="M28 52c6-12 18-18 30-19" stroke="#F58B74" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M65 30c-8-8-18-8-24-4 8 1 12 5 14 9-8 0-13 4-15 9 9-3 17-2 25-1 8-1 16-2 25 1-2-5-7-9-15-9 2-4 6-8 14-9-6-4-16-4-24 4z" fill="#4E9A51"/>
+          <rect x="62" y="12" width="6" height="16" rx="3" fill="#3B7A3E"/>
+          <ellipse class="blush" cx="34" cy="86" rx="7" ry="4"/>
+          <ellipse class="blush" cx="97" cy="86" rx="7" ry="4"/>
+          <g id="face-parts">
+            <circle cx="48" cy="73" r="5" fill="#3A2418"/><circle cx="82" cy="73" r="5" fill="#3A2418"/>
+            <circle cx="50" cy="71" r="1.6" fill="#fff"/><circle cx="84" cy="71" r="1.6" fill="#fff"/>
+            <path d="M57 88q8 6 16 0" stroke-width="3.5" fill="none" stroke="#3A2418" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <div id="time" class="time">25:00</div>
+    <div id="mode" class="mode">Focus · round 1</div>
+
+    <div class="btns">
+      <button id="btn-main" class="btn" type="button">Start</button>
+      <button id="btn-skip" class="btn alt" type="button" hidden>Skip</button>
+    </div>
+
+    <div id="comebacks" class="comebacks"></div>
+
+    <p id="stats" class="stats" hidden></p>
+
+    <div class="footer">
+      <button id="btn-mute" class="quiet" type="button">Mute</button>
+      <button id="btn-settings" class="quiet" type="button">Settings</button>
+    </div>
+  </main>
+
+  <dialog id="settings" class="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+    <div class="field">
+      <label for="set-focus">Focus (minutes)</label>
+      <input id="set-focus" type="number" inputmode="numeric" min="1" max="180" step="1" value="25">
+    </div>
+    <div class="field">
+      <label for="set-short">Short break (minutes)</label>
+      <input id="set-short" type="number" inputmode="numeric" min="1" max="180" step="1" value="5">
+    </div>
+    <div class="field">
+      <label for="set-long">Long break (minutes)</label>
+      <input id="set-long" type="number" inputmode="numeric" min="1" max="180" step="1" value="15">
+    </div>
+    <div class="field">
+      <label for="set-rounds">Rounds before long break</label>
+      <input id="set-rounds" type="number" inputmode="numeric" min="1" max="12" step="1" value="4">
+    </div>
+    <div class="settings-btns">
+      <button id="btn-save" class="btn" type="button">Save</button>
+      <button id="btn-reset" class="btn alt" type="button">Reset everything</button>
+    </div>
+  </dialog>
+
+  <script src="timer.js"></script>
+  <script src="lines.js"></script>
+  <script src="buddy.js"></script>
+  <script src="face.js"></script>
+</body>
+</html>

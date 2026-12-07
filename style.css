@@ -1,0 +1,184 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #FFF3E2;
+  color: #3A2418;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.app {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 32px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Speech bubble. The wrap keeps room for two lines so the tomato does not jump. */
+.bubble-wrap {
+  min-height: 72px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.bubble {
+  position: relative;
+  margin: 0;
+  padding: 11px 16px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 0 #EBD9C2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+}
+
+/* Tomato */
+.face { display: block; overflow: visible; }
+.face .blush { fill: #F58B74; }
+.face[data-mood="proud"] .blush { fill: #FF9C9C; }
+.face .bob { animation: bob 3.2s ease-in-out infinite alternate; }
+.face .tomato { transform-origin: 65px 116px; }
+.face.pop .tomato { animation: pop 0.45s ease-out; }
+
+@keyframes bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+@keyframes pop {
+  0% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-5deg) scale(1.04, 0.96); }
+  55% { transform: rotate(4deg) scale(0.98, 1.02); }
+  80% { transform: rotate(-2deg) scale(1); }
+  100% { transform: rotate(0) scale(1); }
+}
+
+/* Clock */
+.time {
+  margin: 8px 0 2px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 64px;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.mode {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #8F5539;
+}
+
+/* Buttons */
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #3A2418; outline-offset: 2px; }
+
+.btns { display: flex; gap: 8px; margin-top: 18px; }
+.btn {
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1.5px solid #D9482F;
+  border-radius: 10px;
+  background: #D9482F;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+.btn:hover { background: #C53F28; border-color: #C53F28; }
+.btn.alt { background: transparent; color: #3A2418; border-color: #D8BFA3; }
+.btn.alt:hover { background: #FBE3C8; border-color: #D8BFA3; }
+
+/* Comeback chips. app.js fills this with buttons. */
+.comebacks {
+  width: 100%;
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.comebacks:empty { display: none; }
+.comebacks button {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #FBE3C8;
+  color: #3A2418;
+  font-size: 15px;
+  text-align: left;
+}
+.comebacks button:hover { background: #F6D5B0; }
+
+.stats { margin: 18px 0 0; font-size: 14px; color: #8F5539; text-align: center; }
+
+.footer { display: flex; gap: 4px; margin-top: 14px; }
+.quiet {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #8F5539;
+  font-size: 14px;
+}
+.quiet:hover { color: #3A2418; text-decoration: underline; }
+
+/* Settings */
+.settings {
+  width: calc(100% - 32px);
+  max-width: 360px;
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  background: #FFF3E2;
+  color: #3A2418;
+}
+.settings::backdrop { background: rgba(58, 36, 24, 0.45); }
+.settings h2 { margin: 0 0 14px; font-size: 20px; }
+.field { margin-bottom: 12px; }
+.field label { display: block; margin-bottom: 4px; font-size: 14px; }
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1.5px solid #D8BFA3;
+  border-radius: 10px;
+  background: #fff;
+  color: #3A2418;
+  font-family: inherit;
+  font-size: 16px;
+}
+.settings-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .face .bob, .face.pop .tomato { animation: none; }
+}
