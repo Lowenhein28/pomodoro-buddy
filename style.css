@@ -32,6 +32,28 @@ body {
   align-items: center;
 }
 
+/* Mode tabs */
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: #FBE3C8;
+}
+.tab {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #8F5539;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tab:hover { color: #3A2418; }
+.tab[aria-pressed="true"] { background: #D9482F; color: #fff; font-weight: 600; }
+
 /* Speech bubble. The wrap keeps room for two lines so the tomato does not jump. */
 .bubble-wrap {
   min-height: 72px;

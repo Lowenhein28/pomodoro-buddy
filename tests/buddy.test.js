@@ -21,6 +21,9 @@ const fake = {
   overtime1: mk('smug', ['ot1'], CB),
   overtime3: mk('annoyed', ['ot3'], CB),
   overtime7: mk('annoyed', ['ot7'], CB),
+  overwork1: mk('smug', ['ow1'], CB),
+  overwork3: mk('annoyed', ['ow3'], CB),
+  overwork7: mk('annoyed', ['ow7'], CB),
 };
 
 let clock;
@@ -352,4 +355,44 @@ test('spicy can be switched while running', () => {
   const b = createBuddy({ lines, now, spicy: () => on });
   on = false;
   for (let i = 0; i < 40; i++) assert.match(b.react({ type: 'breakDone', phase: 'short' }).text, /^clean/);
+});
+
+test('overtime past the end of focus uses the overwork lines', () => {
+  const b = make();
+  assert.equal(b.react({ type: 'overtime', phase: 'focus', minutes: 1 }).text, 'ow1');
+  assert.equal(b.react({ type: 'overtime', phase: 'focus', minutes: 3 }).text, 'ow3');
+  assert.equal(b.react({ type: 'overtime', phase: 'focus', minutes: 7 }).text, 'ow7');
+  assert.equal(b.react({ type: 'overtime', phase: 'short', minutes: 1 }).text, 'ot1');
+  assert.equal(b.react({ type: 'overtime', phase: 'long', minutes: 3 }).text, 'ot3');
+});
+
+test('a long break that was not earned gets no praise', () => {
+  const b = make();
+  assert.equal(b.react({ type: 'breakStart', phase: 'long', earned: false }), null);
+  assert.equal(b.react({ type: 'breakStart', phase: 'long', earned: true }).text, 'long');
+});
+
+test('shows 3 comebacks from a bigger pool, and the choice changes', () => {
+  const pool = 'abcdefgh'.split('').map((l) => ({ label: l, reply: 'r' + l, mood: 'smug' }));
+  const lines = { ...fake, focusSkipped: mk('smug', ['x', 'y'], pool) };
+  const b = make(undefined, lines);
+  const seen = new Set();
+  for (let i = 0; i < 100; i++) {
+    const cbs = b.react({ type: 'focusSkipped', round: 1 }).comebacks;
+    assert.equal(cbs.length, 3);
+    assert.equal(new Set(cbs.map((c) => c.label)).size, 3);
+    for (const c of cbs) {
+      assert.equal(c.reply, 'r' + c.label);
+      seen.add(c.label);
+    }
+  }
+  assert.equal(seen.size, 8);
+});
+
+test('picked comebacks are copies', () => {
+  const pool = [{ label: 'a', reply: 'r', mood: 'smug' }];
+  const lines = { ...fake, focusSkipped: mk('smug', ['x'], pool) };
+  const r = make(undefined, lines).react({ type: 'focusSkipped', round: 1 });
+  r.comebacks[0].label = 'changed';
+  assert.equal(pool[0].label, 'a');
 });

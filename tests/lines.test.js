@@ -4,7 +4,8 @@ const { MOODS, LINES } = require('../lines.js');
 
 test('every situation is complete', () => {
   const keys = ['greeting','late','welcomeBack','pauseALot','focusDone','cleanRound','streak','dayStreak',
-    'longBreak','breakDone','breakSkipped','breakSkippedAgain','focusSkipped','overtime1','overtime3','overtime7'];
+    'longBreak','breakDone','breakSkipped','breakSkippedAgain','focusSkipped','overtime1','overtime3','overtime7',
+    'overwork1','overwork3','overwork7'];
   assert.deepEqual(Object.keys(LINES).sort(), [...keys].sort());
   for (const k of keys) {
     assert.ok(LINES[k].lines.length >= 8, k);
@@ -12,8 +13,12 @@ test('every situation is complete', () => {
     assert.ok(MOODS.includes(LINES[k].mood), k);
     for (const c of LINES[k].comebacks || []) assert.ok(c.label && c.reply && MOODS.includes(c.mood), k);
   }
-  for (const k of ['late','pauseALot','breakSkipped','breakSkippedAgain','focusSkipped','overtime1','overtime3','overtime7'])
-    assert.equal(LINES[k].comebacks.length, 3, k);
+  // 3 are shown at a time, so a pool of 8 keeps the choices from repeating.
+  for (const k of ['late','pauseALot','breakSkipped','breakSkippedAgain','focusSkipped','overtime1','overtime3','overtime7',
+    'overwork1','overwork3','overwork7']) {
+    assert.ok(LINES[k].comebacks.length >= 8, k);
+    assert.equal(new Set(LINES[k].comebacks.map(c => c.label)).size, LINES[k].comebacks.length, k + ' repeats a label');
+  }
 });
 
 test('no em dashes anywhere', () => assert.ok(!JSON.stringify(LINES).includes('\u2014')));
@@ -21,7 +26,8 @@ test('no em dashes anywhere', () => assert.ok(!JSON.stringify(LINES).includes('\
 test('moods match the plan', () => {
   const expected = { greeting: 'idle', late: 'sleepy', welcomeBack: 'shocked', pauseALot: 'smug', focusSkipped: 'smug',
     overtime1: 'smug', focusDone: 'proud', cleanRound: 'proud', streak: 'proud', dayStreak: 'proud', longBreak: 'proud',
-    breakDone: 'focused', breakSkipped: 'shocked', breakSkippedAgain: 'annoyed', overtime3: 'annoyed', overtime7: 'annoyed' };
+    breakDone: 'focused', breakSkipped: 'shocked', breakSkippedAgain: 'annoyed', overtime3: 'annoyed', overtime7: 'annoyed',
+    overwork1: 'smug', overwork3: 'annoyed', overwork7: 'annoyed' };
   for (const k of Object.keys(expected)) assert.equal(LINES[k].mood, expected[k], k);
 });
 

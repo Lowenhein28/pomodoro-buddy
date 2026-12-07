@@ -7,7 +7,7 @@ let t = 0;
 const now = () => t;
 test.beforeEach(() => { t = 0; });
 
-function types(events) { return events.map(e => e.type); }
+const auto = () => true;
 
 test('start from idle begins focus round 1', () => {
   const timer = createTimer({ now });
@@ -21,15 +21,48 @@ test('start from idle begins focus round 1', () => {
   assert.deepEqual(timer.start(), []);
 });
 
-test('tick when focus reaches 0 starts a short break', () => {
+test('focus reaching 0 waits in overtime until the break is started', () => {
   const timer = createTimer({ now });
   timer.start();
   t = 24 * MIN;
   assert.deepEqual(timer.tick(), []);
   t = 25 * MIN;
+  assert.deepEqual(timer.tick(), [{ type: 'focusDone', round: 1, pauses: 0 }]);
+  let s = timer.getState();
+  assert.equal(s.phase, 'focus');
+  assert.equal(s.status, 'overtime');
+  assert.equal(s.remainingMs, 0);
+  t = 27 * MIN;
+  assert.equal(timer.getState().overtimeMs, 2 * MIN);
+  assert.deepEqual(timer.start(), [{ type: 'breakStart', phase: 'short', earned: true }]);
+  s = timer.getState();
+  assert.equal(s.phase, 'short');
+  assert.equal(s.status, 'running');
+  assert.equal(s.remainingMs, 5 * MIN);
+  assert.equal(s.round, 1);
+});
+
+test('focus overtime fires marks with phase focus', () => {
+  const timer = createTimer({ now });
+  timer.start();
+  t = 25 * MIN; timer.tick();
+  t = 26 * MIN;
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 1 }]);
+  t = 28 * MIN;
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 3 }]);
+  t = 32 * MIN;
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 7 }]);
+  t = 60 * MIN;
+  assert.deepEqual(timer.tick(), []);
+});
+
+test('auto: focus reaching 0 starts a short break by itself', () => {
+  const timer = createTimer({ now, auto });
+  timer.start();
+  t = 25 * MIN;
   assert.deepEqual(timer.tick(), [
     { type: 'focusDone', round: 1, pauses: 0 },
-    { type: 'breakStart', phase: 'short' },
+    { type: 'breakStart', phase: 'short', earned: true },
   ]);
   const s = timer.getState();
   assert.equal(s.phase, 'short');
@@ -37,29 +70,53 @@ test('tick when focus reaches 0 starts a short break', () => {
   assert.equal(s.remainingMs, 5 * MIN);
 });
 
+test('auto: break reaching 0 starts the next focus by itself', () => {
+  const timer = createTimer({ now, auto });
+  timer.start();
+  t = 25 * MIN; timer.tick();
+  t = 30 * MIN;
+  assert.deepEqual(timer.tick(), [
+    { type: 'breakDone', phase: 'short' },
+    { type: 'focusStart', round: 2 },
+  ]);
+  assert.equal(timer.getState().remainingMs, 25 * MIN);
+});
+
+test('auto can be switched while running', () => {
+  let on = false;
+  const timer = createTimer({ now, auto: () => on });
+  timer.start();
+  on = true;
+  t = 25 * MIN;
+  assert.deepEqual(timer.tick().map(e => e.type), ['focusDone', 'breakStart']);
+});
+
 test('focusDone reports pauses and the break after the last round is long', () => {
   const timer = createTimer({ now, durations: { roundsBeforeLong: 2 } });
   timer.start();
   t = MIN; timer.pause(); timer.resume(); timer.pause(); timer.resume();
   t = 25 * MIN;
-  assert.deepEqual(timer.tick()[0], { type: 'focusDone', round: 1, pauses: 2 });
-  assert.equal(timer.getState().phase, 'short');
+  assert.deepEqual(timer.tick(), [{ type: 'focusDone', round: 1, pauses: 2 }]);
+  assert.deepEqual(timer.start(), [{ type: 'breakStart', phase: 'short', earned: true }]);
   timer.skip();
   assert.equal(timer.getState().round, 2);
   t += 25 * MIN;
-  assert.deepEqual(timer.tick(), [
-    { type: 'focusDone', round: 2, pauses: 0 },
-    { type: 'breakStart', phase: 'long' },
-  ]);
+  assert.deepEqual(timer.tick(), [{ type: 'focusDone', round: 2, pauses: 0 }]);
+  assert.deepEqual(timer.start(), [{ type: 'breakStart', phase: 'long', earned: true }]);
   assert.equal(timer.getState().remainingMs, 15 * MIN);
   t += 15 * MIN; timer.tick();
   assert.deepEqual(timer.skip(), [{ type: 'focusStart', round: 1 }]);
 });
 
-test('tick when break reaches 0 goes to overtime', () => {
-  const timer = createTimer({ now });
+function toBreak(timer) {
   timer.start();
   t = 25 * MIN; timer.tick();
+  timer.start();
+}
+
+test('tick when break reaches 0 goes to overtime', () => {
+  const timer = createTimer({ now });
+  toBreak(timer);
   t = 30 * MIN;
   assert.deepEqual(timer.tick(), [{ type: 'breakDone', phase: 'short' }]);
   const s = timer.getState();
@@ -69,33 +126,31 @@ test('tick when break reaches 0 goes to overtime', () => {
   assert.equal(s.overtimeMs, 0);
 });
 
-test('overtime marks fire once each at 1, 3 and 7 minutes', () => {
+test('break overtime marks fire once each at 1, 3 and 7 minutes', () => {
   const timer = createTimer({ now });
-  timer.start();
-  t = 25 * MIN; timer.tick();
+  toBreak(timer);
   t = 30 * MIN; timer.tick();
   t = 30 * MIN + 59000;
   assert.deepEqual(timer.tick(), []);
   t = 31 * MIN;
-  assert.deepEqual(timer.tick(), [{ type: 'overtime', minutes: 1 }]);
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'short', minutes: 1 }]);
   assert.deepEqual(timer.tick(), []);
   t = 33 * MIN;
-  assert.deepEqual(timer.tick(), [{ type: 'overtime', minutes: 3 }]);
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'short', minutes: 3 }]);
   t = 36 * MIN;
   assert.deepEqual(timer.tick(), []);
   t = 37 * MIN;
-  assert.deepEqual(timer.tick(), [{ type: 'overtime', minutes: 7 }]);
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'short', minutes: 7 }]);
   t = 60 * MIN;
   assert.deepEqual(timer.tick(), []);
   assert.equal(timer.getState().overtimeMs, 30 * MIN);
 });
 
-test('start or skip from overtime begins the next focus', () => {
+test('start or skip from break overtime begins the next focus', () => {
   for (const action of ['start', 'skip']) {
     t = 0;
     const timer = createTimer({ now });
-    timer.start();
-    t = 25 * MIN; timer.tick();
+    toBreak(timer);
     t = 30 * MIN; timer.tick();
     t = 32 * MIN;
     assert.deepEqual(timer[action](), [{ type: 'focusStart', round: 2 }]);
@@ -123,7 +178,7 @@ test('pause count resets at each focusStart and is 0 in breaks', () => {
   const timer = createTimer({ now });
   timer.start();
   timer.pause(); timer.resume();
-  t = 25 * MIN; timer.tick();
+  t = 25 * MIN; timer.tick(); timer.start();
   assert.deepEqual(timer.pause(), [{ type: 'pause', phase: 'short', count: 0 }]);
   assert.deepEqual(timer.resume(), [{ type: 'resume', phase: 'short' }]);
   timer.skip();
@@ -134,8 +189,7 @@ test('skip during a break goes to the next focus', () => {
   for (const pauseFirst of [false, true]) {
     t = 0;
     const timer = createTimer({ now });
-    timer.start();
-    t = 25 * MIN; timer.tick();
+    toBreak(timer);
     if (pauseFirst) timer.pause();
     assert.deepEqual(timer.skip(), [
       { type: 'breakSkipped', phase: 'short' },
@@ -152,7 +206,7 @@ test('skip during focus starts a break without counting the round', () => {
   t = 2 * MIN;
   assert.deepEqual(timer.skip(), [
     { type: 'focusSkipped', round: 1 },
-    { type: 'breakStart', phase: 'short' },
+    { type: 'breakStart', phase: 'short', earned: false },
   ]);
   const s = timer.getState();
   assert.equal(s.phase, 'short');
@@ -179,6 +233,86 @@ test('rounds go back to 1 after a long break', () => {
   assert.deepEqual(rounds, [1, 2, 1]);
 });
 
+test('select switches to a timer that is ready but not started', () => {
+  const timer = createTimer({ now });
+  assert.deepEqual(timer.select('long'), []);
+  let s = timer.getState();
+  assert.equal(s.phase, 'long');
+  assert.equal(s.status, 'idle');
+  assert.equal(s.remainingMs, 15 * MIN);
+  assert.deepEqual(timer.select('short'), []);
+  assert.equal(timer.getState().remainingMs, 5 * MIN);
+  assert.deepEqual(timer.start(), [{ type: 'breakStart', phase: 'short', earned: false }]);
+  assert.equal(timer.getState().status, 'running');
+  assert.deepEqual(timer.select('short'), []);
+  assert.equal(timer.getState().status, 'running');
+  assert.deepEqual(timer.select('nope'), []);
+});
+
+test('select and back from idle does not change the round', () => {
+  const timer = createTimer({ now });
+  timer.select('short');
+  timer.select('focus');
+  assert.deepEqual(timer.start(), [{ type: 'focusStart', round: 1 }]);
+});
+
+test('select away from a running or paused focus skips the round', () => {
+  for (const pauseFirst of [false, true]) {
+    t = 0;
+    const timer = createTimer({ now });
+    timer.start();
+    t = MIN;
+    if (pauseFirst) timer.pause();
+    assert.deepEqual(timer.select('long'), [{ type: 'focusSkipped', round: 1 }]);
+    const s = timer.getState();
+    assert.equal(s.phase, 'long');
+    assert.equal(s.status, 'idle');
+    assert.equal(s.round, 1);
+    assert.deepEqual(timer.start(), [{ type: 'breakStart', phase: 'long', earned: false }]);
+  }
+});
+
+test('select a break after focus is done keeps the round as earned', () => {
+  const timer = createTimer({ now });
+  timer.start();
+  t = 25 * MIN; timer.tick();
+  assert.deepEqual(timer.select('long'), []);
+  assert.deepEqual(timer.start(), [{ type: 'breakStart', phase: 'long', earned: true }]);
+  t += 15 * MIN; timer.tick();
+  assert.deepEqual(timer.start(), [{ type: 'focusStart', round: 1 }]);
+});
+
+test('select focus from a running break skips the break', () => {
+  const timer = createTimer({ now });
+  toBreak(timer);
+  assert.deepEqual(timer.select('focus'), [{ type: 'breakSkipped', phase: 'short' }]);
+  const s = timer.getState();
+  assert.equal(s.phase, 'focus');
+  assert.equal(s.status, 'idle');
+  assert.equal(s.round, 2);
+  assert.deepEqual(timer.start(), [{ type: 'focusStart', round: 2 }]);
+});
+
+test('select between break tabs is free, and focus after a finished break is quiet', () => {
+  const timer = createTimer({ now });
+  toBreak(timer);
+  assert.deepEqual(timer.select('long'), []);
+  assert.equal(timer.getState().status, 'idle');
+  timer.start();
+  t += 15 * MIN; timer.tick();
+  assert.deepEqual(timer.select('focus'), []);
+  assert.equal(timer.getState().round, 1);
+});
+
+test('a round finished then left through the tabs still moves to the next round', () => {
+  const timer = createTimer({ now });
+  timer.start();
+  t = 25 * MIN; timer.tick();
+  timer.select('short');
+  timer.select('focus');
+  assert.deepEqual(timer.start(), [{ type: 'focusStart', round: 2 }]);
+});
+
 test('clampDurations handles junk', () => {
   assert.deepEqual(clampDurations(null), DEFAULT_DURATIONS);
   assert.deepEqual(clampDurations({ focusMin: 0, shortMin: -3, longMin: 9999, roundsBeforeLong: 'abc' }),
@@ -193,25 +327,31 @@ test('clampDurations handles junk', () => {
 test('waking up long after the round ended', () => {
   const timer = createTimer({ now });
   timer.start();
-  t = 25 * 60000 + 5 * 60000 + 10 * 60000;          // focus + break + 10 min over
-  const first = timer.tick().map(e => e.type);
-  assert.deepEqual(first, ['focusDone', 'breakStart']);
-  const second = timer.tick();
-  assert.deepEqual(second.map(e => e.type), ['breakDone']);
-  const third = timer.tick();
-  assert.deepEqual(third, [{ type: 'overtime', minutes: 7 }]);
-  assert.equal(timer.getState().overtimeMs, 10 * 60000);
+  t = 35 * MIN;                                      // focus + 10 min over
+  assert.deepEqual(timer.tick(), [{ type: 'focusDone', round: 1, pauses: 0 }]);
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 7 }]);
+  assert.equal(timer.getState().overtimeMs, 10 * MIN);
   assert.deepEqual(timer.tick(), []);
+});
+
+test('auto: waking up long after catches up one phase per tick', () => {
+  const timer = createTimer({ now, auto });
+  timer.start();
+  t = 31 * MIN;                                      // focus + break + 1 min into round 2
+  assert.deepEqual(timer.tick().map(e => e.type), ['focusDone', 'breakStart']);
+  assert.deepEqual(timer.tick().map(e => e.type), ['breakDone', 'focusStart']);
+  assert.deepEqual(timer.tick(), []);
+  assert.equal(timer.getState().remainingMs, 24 * MIN);
 });
 
 test('changing durations mid-round waits for the next phase', () => {
   const timer = createTimer({ now });
   timer.start();
-  t = 60000;
+  t = MIN;
   timer.setDurations({ focusMin: 50, shortMin: 10 });
-  assert.equal(timer.getState().remainingMs, 24 * 60000);
-  t = 25 * 60000; timer.tick();
-  assert.equal(timer.getState().remainingMs, 10 * 60000);
+  assert.equal(timer.getState().remainingMs, 24 * MIN);
+  t = 25 * MIN; timer.tick(); timer.start();
+  assert.equal(timer.getState().remainingMs, 10 * MIN);
 });
 
 test('pausing freezes the clock', () => {
@@ -222,4 +362,12 @@ test('pausing freezes the clock', () => {
   assert.equal(timer.getState().remainingMs, 24 * 60000);
   timer.resume(); t = 660000;
   assert.equal(timer.getState().remainingMs, 23 * 60000);
+});
+
+test('looking at the long break tab without starting it does not reset the round', () => {
+  const timer = createTimer({ now });
+  toBreak(timer);
+  timer.select('long');
+  timer.select('focus');
+  assert.deepEqual(timer.start(), [{ type: 'focusStart', round: 2 }]);
 });

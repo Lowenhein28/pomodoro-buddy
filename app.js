@@ -25,7 +25,9 @@
       bubble: $('bubble'), face: $('face'), time: $('time'), mode: $('mode'),
       main: $('btn-main'), skip: $('btn-skip'), comebacks: $('comebacks'), stats: $('stats'),
       mute: $('btn-mute'), settings: $('btn-settings'), dialog: $('settings'),
-      form: $('settings-form'), spicy: $('set-spicy'), cancel: $('btn-cancel'), reset: $('btn-reset'),
+      form: $('settings-form'), spicy: $('set-spicy'), auto: $('set-auto'),
+      cancel: $('btn-cancel'), reset: $('btn-reset'),
+      tabs: { focus: $('tab-focus'), short: $('tab-short'), long: $('tab-long') },
       inputs: {
         focusMin: $('set-focus'), shortMin: $('set-short'),
         longMin: $('set-long'), roundsBeforeLong: $('set-rounds'),
@@ -36,7 +38,8 @@
     const durations = PB.clampDurations(saved.durations);
     let muted = saved.muted === true;
     let spicy = saved.spicy !== false; // mild curse words, on unless switched off
-    const timer = PB.createTimer({ now: Date.now, durations });
+    let auto = saved.auto === true;    // start the next timer by itself, off unless switched on
+    const timer = PB.createTimer({ now: Date.now, durations, auto: () => auto });
     buddy = PB.createBuddy({ stats: PB.normalizeStats(saved.stats), spicy: () => spicy });
     PB.say = say;
     const sound = PB.createSound();
@@ -44,7 +47,7 @@
 
     function save() {
       try {
-        root.localStorage.setItem(KEY, JSON.stringify({ durations, stats: buddy.getStats(), muted, spicy }));
+        root.localStorage.setItem(KEY, JSON.stringify({ durations, stats: buddy.getStats(), muted, spicy, auto }));
       } catch (e) { /* storage may be blocked */ }
     }
 
@@ -137,14 +140,16 @@
       el.time.textContent = text;
       el.time.classList.toggle('over', over);
       const paused = s.status === 'paused';
-      el.mode.textContent = (over ? 'Break is over'
+      el.mode.textContent = (over ? (isBreak ? 'Break is over' : 'Focus is over · take a break')
         : s.phase === 'focus' ? 'Focus · round ' + s.round
         : s.phase === 'short' ? 'Short break' : 'Long break') + (paused ? ' · Paused' : '');
-      doc.title = over ? text + ' · Break over' : s.status === 'idle' ? 'Pomodoro Buddy'
+      doc.title = over ? text + (isBreak ? ' · Break over' : ' · Focus over') : s.status === 'idle' ? 'Pomodoro Buddy'
         : paused ? text + ' · Paused'
         : text + ' · ' + (isBreak ? 'Break' : 'Focus');
-      el.main.textContent = { idle: 'Start', running: 'Pause', paused: 'Resume', overtime: 'Start focus' }[s.status];
+      el.main.textContent = { idle: 'Start', running: 'Pause', paused: 'Resume',
+        overtime: isBreak ? 'Start focus' : 'Start break' }[s.status];
       el.skip.hidden = s.status === 'idle' || over;
+      for (const p of Object.keys(el.tabs)) el.tabs[p].setAttribute('aria-pressed', String(p === s.phase));
       const st = buddy.getStats();
       el.stats.hidden = st.roundsToday < 1;
       el.stats.textContent = st.roundsToday + (st.roundsToday === 1 ? ' round' : ' rounds') +
@@ -158,6 +163,9 @@
       run(s.status === 'running' ? timer.pause() : s.status === 'paused' ? timer.resume() : timer.start());
     });
     el.skip.addEventListener('click', () => run(timer.skip()));
+    for (const p of Object.keys(el.tabs)) {
+      el.tabs[p].addEventListener('click', () => run(timer.select(p)));
+    }
     el.mute.addEventListener('click', () => {
       muted = !muted;
       sound.setMuted(muted);
@@ -168,6 +176,7 @@
     function fillInputs() {
       for (const k of Object.keys(el.inputs)) el.inputs[k].value = durations[k];
       el.spicy.checked = spicy;
+      el.auto.checked = auto;
     }
     el.settings.addEventListener('click', () => { fillInputs(); el.dialog.showModal(); });
     el.cancel.addEventListener('click', () => el.dialog.close());
@@ -178,6 +187,7 @@
       Object.assign(durations, PB.clampDurations(raw));
       timer.setDurations(durations);
       spicy = el.spicy.checked;
+      auto = el.auto.checked;
       fillInputs();
       save();
       render();

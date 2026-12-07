@@ -49,7 +49,12 @@
       comebacks: [
         { label: 'Deadline eh', reply: 'Lahat tayo may deadline. Pero may kama rin, just saying.', mood: 'sleepy' },
         { label: 'Coffee lang katapat nito', reply: 'Coffee lang? Ako nga tomato juice lang, lumalaban pa.', mood: 'smug' },
-        { label: 'Ikaw nga gising din', reply: 'Eh work ko \'to. Ikaw, may choice ka pa.', mood: 'shocked' }
+        { label: 'Ikaw nga gising din', reply: 'Eh work ko \'to. Ikaw, may choice ka pa.', mood: 'shocked' },
+        { label: 'Hindi ako inaantok', reply: 'Sabi ng eyebags mo, iba ang kwento.', mood: 'smug' },
+        { label: 'Last na \'to, tulog na after', reply: 'Narinig ko na \'yan. Kagabi rin.', mood: 'sleepy' },
+        { label: 'Mas productive ako sa gabi', reply: 'Sige, pero bukas wag kang magrereklamo na antok ka.', mood: 'smug' },
+        { label: 'Matulog ka na lang', reply: 'Gusto ko nga eh. Pero sino ang magbabantay sa\'yo?', mood: 'sleepy' },
+        { label: 'Tahimik kasi pag gabi', reply: 'True naman. Tahimik, kasi tulog na ang matitino.', mood: 'smug' }
       ]
     },
     welcomeBack: {
@@ -94,7 +99,12 @@
       comebacks: [
         { label: '5 minutes lang eh', reply: 'Ganyan din sabi mo kanina. Ilang "5 minutes" na ba?', mood: 'smug' },
         { label: 'May ire-reply lang ako', reply: 'Kanino, kay crush? Pa-hi naman.', mood: 'smug' },
-        { label: 'Ikaw nga tamad', reply: 'Tomato ako. Hindi ako tamad, hinog lang.', mood: 'proud' }
+        { label: 'Ikaw nga tamad', reply: 'Tomato ako. Hindi ako tamad, hinog lang.', mood: 'proud' },
+        { label: 'May tumawag kasi', reply: 'Sino, boss mo or nanay mo? Pareho namang urgent.', mood: 'smug' },
+        { label: 'CR lang ako', reply: 'Pang-ilang CR na \'yan? Pa-check up ka na.', mood: 'shocked' },
+        { label: 'Nag-iisip ako', reply: 'Pwede namang mag-isip habang tumatakbo ang timer.', mood: 'smug' },
+        { label: 'Kumuha lang ng tubig', reply: 'Okay, valid ang hydration. This time lang.', mood: 'proud' },
+        { label: 'Wag mo akong bilangan', reply: 'Timer ako. Pagbibilang lang ang talent ko.', mood: 'smug' }
       ]
     },
     focusDone: {
@@ -239,7 +249,12 @@
       comebacks: [
         { label: 'Hindi ako pagod', reply: 'Not yet. Wait ka lang mamaya.', mood: 'smug' },
         { label: 'Kaya ko pa', reply: 'Sige, prove it. Pero bibilangin ko ang reklamo mo.', mood: 'smug' },
-        { label: 'Ang kulit mo', reply: 'Tomato ako, makulit talaga kami. Pero para sa\'yo rin \'to.', mood: 'proud' }
+        { label: 'Ang kulit mo', reply: 'Tomato ako, makulit talaga kami. Pero para sa\'yo rin \'to.', mood: 'proud' },
+        { label: 'Sayang ang momentum', reply: 'Momentum ngayon, burnout mamaya. Ikaw bahala.', mood: 'smug' },
+        { label: 'Marami pa akong gagawin', reply: 'Kaya nga may break, para matapos mo lahat.', mood: 'annoyed' },
+        { label: 'Break is for the weak', reply: 'Wow, big words. Tingnan natin mamayang hapon.', mood: 'smug' },
+        { label: 'Later na ang break', reply: 'Ililista ko \'yan. May utang kang break sa akin.', mood: 'smug' },
+        { label: 'Sige, next break na lang', reply: 'Okay, pero witness ako. Wag mo nang i-skip ulit.', mood: 'proud' }
       ]
     },
     breakSkippedAgain: {
@@ -264,7 +279,12 @@
       comebacks: [
         { label: 'Busy ako eh', reply: 'Okay, pero yung katawan mo, nagrereklamo na.', mood: 'annoyed' },
         { label: 'Wag kang OA', reply: 'Hindi OA ang tomato pag galit. Red talaga kami.', mood: 'smug' },
-        { label: 'Sige na, magre-rest na', reply: 'Ayun! Dapat kanina pa, di ba?', mood: 'proud' }
+        { label: 'Sige na, magre-rest na', reply: 'Ayun! Dapat kanina pa, di ba?', mood: 'proud' },
+        { label: 'Nasa zone ako', reply: 'Zone ka diyan. Pati tomato, kailangan ng pahinga.', mood: 'annoyed' },
+        { label: 'Last skip na \'to', reply: 'Sabi mo rin \'yan kanina. May resibo ako.', mood: 'annoyed' },
+        { label: 'Ikaw na lang magpahinga', reply: 'Ginagawa ko na. Ikaw na lang ang kulang.', mood: 'smug' },
+        { label: 'Di ko kailangan ng break', reply: 'Lahat kailangan ng break. Kahit yung laptop mo.', mood: 'annoyed' },
+        { label: 'Galit ka ba?', reply: 'Hindi. Namumula lang ako kasi tomato ako. Okay, slight.', mood: 'shocked' }
       ]
     },
     focusSkipped: {
@@ -289,7 +309,12 @@
       comebacks: [
         { label: 'Hindi pa ako ready', reply: 'Walang ready sa work. Basta start lang.', mood: 'smug' },
         { label: 'Nagbago isip ko', reply: 'Lagi naman. Pero okay lang, balik ka lang.', mood: 'smug' },
-        { label: 'Nag-try naman ako', reply: 'Sige, I believe you. Next time, tapusin mo naman.', mood: 'proud' }
+        { label: 'Nag-try naman ako', reply: 'Sige, I believe you. Next time, tapusin mo naman.', mood: 'proud' },
+        { label: 'May emergency', reply: 'Sige, go. Andito lang ako, hindi ako aalis.', mood: 'proud' },
+        { label: 'Pagod na ako', reply: 'Fair. Rest ka muna, then bawi tayo.', mood: 'proud' },
+        { label: 'Wala ako sa mood', reply: 'Ang mood, dumarating pag nag-start ka na. Try mo.', mood: 'smug' },
+        { label: 'Mali ang napindot ko', reply: 'Sure, "mali". Kunwari naniniwala ako.', mood: 'smug' },
+        { label: 'Mamaya ko na gagawin', reply: 'Yung "mamaya" mo, kailan ba talaga \'yun?', mood: 'smug' }
       ]
     },
     overtime1: {
@@ -314,7 +339,12 @@
       comebacks: [
         { label: 'One more minute', reply: 'One more, tapos one more ulit. Kilala na kita.', mood: 'smug' },
         { label: 'May tinatapos lang ako', reply: 'Siguro. Pero ako ang timer, hindi ikaw.', mood: 'smug' },
-        { label: 'Hindi ko narinig', reply: 'Eh di ngayon, narinig mo na. Balik na tayo.', mood: 'proud' }
+        { label: 'Hindi ko narinig', reply: 'Eh di ngayon, narinig mo na. Balik na tayo.', mood: 'proud' },
+        { label: 'Papunta na', reply: 'Papunta na, pero naka-upo pa rin. Classic.', mood: 'smug' },
+        { label: 'Nagtitimpla pa ng kape', reply: 'Sige, pero isama mo ako sa break mo next time.', mood: 'proud' },
+        { label: 'Ang bilis naman ng break', reply: 'Same length lang lagi. Ikaw ang bumabagal.', mood: 'smug' },
+        { label: 'Nasa CR pa ako', reply: 'Ay, sorry. Take your time, pero bilisan mo.', mood: 'shocked' },
+        { label: 'Ito na, ito na', reply: 'Good. Hindi na kita sisigawan. For now.', mood: 'proud' }
       ]
     },
     overtime3: {
@@ -339,7 +369,12 @@
       comebacks: [
         { label: 'Wait lang', reply: 'Three minutes na ang "wait lang" mo.', mood: 'annoyed' },
         { label: 'Hindi ako nakatingin', reply: 'Kaya nga ako sumisigaw, di ba?', mood: 'annoyed' },
-        { label: 'Sorry na', reply: 'Hmm, fine. Pero wag nang ulitin.', mood: 'smug' }
+        { label: 'Sorry na', reply: 'Hmm, fine. Pero wag nang ulitin.', mood: 'smug' },
+        { label: 'May kausap pa ako', reply: 'Sabihin mo, may tomato na naghihintay sa\'yo.', mood: 'annoyed' },
+        { label: 'Kumakain pa ako', reply: 'Okay, valid. Nguya nang mabilis.', mood: 'smug' },
+        { label: 'Chill ka lang', reply: 'Chill ako. Yung timer ang hindi.', mood: 'annoyed' },
+        { label: 'Isa pang video', reply: 'Yung "isa pa" mo, laging may kasunod.', mood: 'annoyed' },
+        { label: 'Babalik na nga eh', reply: 'Sige, nakatingin ako. Dali.', mood: 'smug' }
       ]
     },
     overtime7: {
@@ -364,7 +399,103 @@
       comebacks: [
         { label: 'Nakatulog ako', reply: 'Eh di ikaw na ang pinaka-pagod. Gising na.', mood: 'annoyed' },
         { label: 'Resign na nga ako', reply: 'Bawal. Walang resignation sa tomato.', mood: 'shocked' },
-        { label: 'Andito na ako', reply: 'Buti naman. Next time, wag mo na akong paghintayin.', mood: 'proud' }
+        { label: 'Andito na ako', reply: 'Buti naman. Next time, wag mo na akong paghintayin.', mood: 'proud' },
+        { label: 'Ang haba ng pila sa CR', reply: 'Seven minutes? Anong CR \'yan, sa mall?', mood: 'shocked' },
+        { label: 'Na-distract ako', reply: 'Halata naman. Okay lang, balik na tayo.', mood: 'smug' },
+        { label: 'Kailangan ko pa ng pahinga', reply: 'Fair. Pero sabihin mo, hindi yung nawawala ka lang.', mood: 'proud' },
+        { label: 'Nag-scroll lang saglit', reply: 'Seven minutes na "saglit". Ang galing ng algorithm, no?', mood: 'annoyed' },
+        { label: 'Wag ka nang magalit', reply: 'Hindi ako galit. Disappointed lang. Joke, start na.', mood: 'smug' }
+      ]
+    },
+    // overwork: the focus round ended but the break has not been started yet.
+    overwork1: {
+      mood: 'smug',
+      lines: [
+        'Tapos na ang round, uy. Break na, click mo lang.',
+        'One minute over na. Ang sipag, pero break muna.',
+        'Time\'s up na kanina pa. Hindi mo ba narinig ang alarm?',
+        'Uy, done na ang focus. Pwede ka nang tumayo.',
+        'One minute na ang extra mo. Walang bonus dito, ha.',
+        'Round complete na. Ikaw na lang ang ayaw tumigil.',
+        'Tapos na, friend. Yung break mo, naghihintay.',
+        'Overtime agad? One minute pa lang, pero nakikita kita.',
+        'Okay na \'yan. Save mo na, then break.'
+      ],
+      spicy: [
+        'Uy gago, tapos na ang round. Break na.',
+        'Putek, one minute over na. Tumigil ka muna.',
+        'Tangina, hindi mo narinig ang alarm? Break na!',
+        'Leche, ang sipag. Pero tapos na, break muna.'
+      ],
+      comebacks: [
+        { label: 'Tapusin ko lang \'to', reply: 'Lagi namang "ito lang". Sige, pero binibilang ko.', mood: 'smug' },
+        { label: 'Nasa zone ako eh', reply: 'Zone ka diyan. Yung likod mo, nasa danger zone na.', mood: 'smug' },
+        { label: 'Last na \'to, promise', reply: 'Promise mo, parang timer ko. Laging lumalampas.', mood: 'smug' },
+        { label: 'Hindi ko narinig', reply: 'Ang lakas na nga ng ring ko. Sige, ngayon alam mo na.', mood: 'annoyed' },
+        { label: 'One minute lang', reply: 'One minute na nga ang lampas. Math tayo, dali.', mood: 'smug' },
+        { label: 'Sayang ang momentum', reply: 'Mas sayang ang mata mo. Break muna, balik ka fresh.', mood: 'proud' },
+        { label: 'Ikaw na lang mag-break', reply: 'Tomato ako, lagi akong naka-break. Ikaw ang kailangan nito.', mood: 'proud' },
+        { label: 'Sige na, break na', reply: 'Ayun! Ang bait mo pala pag gusto mo.', mood: 'proud' }
+      ]
+    },
+    overwork3: {
+      mood: 'annoyed',
+      lines: [
+        'Three minutes over na. Nagwo-work ka pa rin?',
+        'Hoy, three minutes na ang extra. Break na, seryoso.',
+        'Tapos na ang round kanina pa. Three minutes na, ha.',
+        'Ayaw mo talagang tumigil? Three minutes na.',
+        'Three minutes na ang lampas. Yung mata mo, kawawa na.',
+        'Uy, bitawan mo muna \'yan. Three minutes over ka na.',
+        'Hindi contest \'to. Three minutes na, break na.',
+        'Three minutes na. Kahit water break lang, please.',
+        'Ang tigas ng ulo. Three minutes na akong nagre-remind.'
+      ],
+      spicy: [
+        'Tangina, three minutes over na! Break na!',
+        'Gago, tumigil ka muna. Three minutes na ang lampas.',
+        'Putek, three minutes na. Hindi ka ba napapagod?',
+        'Bwisit, three minutes. Tumayo ka nga diyan!'
+      ],
+      comebacks: [
+        { label: 'Malapit na matapos', reply: 'Three minutes ago, malapit na rin daw.', mood: 'annoyed' },
+        { label: 'Wag mo akong istorbohin', reply: 'Trabaho ko ang mang-istorbo. Break na.', mood: 'smug' },
+        { label: 'May deadline ako', reply: 'May katawan ka rin. Mas mahal \'yan kaysa deadline.', mood: 'annoyed' },
+        { label: 'Kaya ko pa', reply: 'Alam kong kaya mo. Hindi lang dapat.', mood: 'smug' },
+        { label: 'Saglit na lang', reply: 'Ang "saglit" mo, three minutes na and counting.', mood: 'annoyed' },
+        { label: 'Ang ingay mo', reply: 'Maingay talaga ako pag may pake ako sa\'yo.', mood: 'proud' },
+        { label: 'Mamaya na ang break', reply: 'Mamaya, mamaya. Hanggang maging bukas na.', mood: 'annoyed' },
+        { label: 'Oo na, tatayo na', reply: 'Salamat naman. Stretch ka na rin, ha.', mood: 'proud' }
+      ]
+    },
+    overwork7: {
+      mood: 'annoyed',
+      lines: [
+        'Seven minutes over! May balak ka pa bang mag-break?',
+        'Seven na. Hindi na \'to sipag, kulit na \'to.',
+        'Hoy! Seven minutes na ang lampas. Tumayo ka na.',
+        'Seven minutes na akong nagmamakaawa. Break na, please.',
+        'Seven minutes extra. Sino ang magbabayad ng overtime mo?',
+        'Ayoko na. Seven minutes, ayaw pa ring mag-break.',
+        'Seven na! Yung likod mo, sumisigaw na rin.',
+        'Seven minutes over. Mag-break ka na bago pa ako mabulok.',
+        'Grabe ka. Seven minutes na, tuloy pa rin.'
+      ],
+      spicy: [
+        'Tangina, seven minutes over! Mag-break ka na nga!',
+        'Gago, seven na. Hindi ka robot, tumigil ka muna.',
+        'Putek, seven minutes. Sumusuko na ako sa\'yo.',
+        'Seven minutes na. Lintik, ang tigas ng ulo mo.'
+      ],
+      comebacks: [
+        { label: 'Nakalimutan ko', reply: 'Seven minutes mong nakalimutan? Ako, hindi kita nakalimutan.', mood: 'annoyed' },
+        { label: 'Ayoko mag-break', reply: 'Hindi kita tinatanong. Break na.', mood: 'annoyed' },
+        { label: 'Ito na talaga, last na', reply: 'Pang-ilang "last" na \'yan? Naubos na ang bilang ko.', mood: 'annoyed' },
+        { label: 'Workaholic ako eh', reply: 'Hindi \'yan flex. Pahinga ang flex.', mood: 'smug' },
+        { label: 'Wala namang mangyayari', reply: 'Meron. Sasakit ang ulo mo, tapos ako ang sisisihin.', mood: 'annoyed' },
+        { label: 'Bayaran mo overtime ko', reply: 'Tomato ako, wala akong wallet. Break na lang ang libre.', mood: 'shocked' },
+        { label: 'Relax ka lang', reply: 'Ikaw ang dapat mag-relax. Kaya nga may break.', mood: 'smug' },
+        { label: 'Sige, break na talaga', reply: 'Finally! Akala ko magiging ketchup muna ako.', mood: 'proud' }
       ]
     }
   };

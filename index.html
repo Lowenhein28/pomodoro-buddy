@@ -11,6 +11,12 @@
   <main class="app">
     <h1 class="sr-only">Pomodoro Buddy</h1>
 
+    <div class="tabs" role="group" aria-label="Timer">
+      <button id="tab-focus" class="tab" type="button" aria-pressed="true">Pomodoro</button>
+      <button id="tab-short" class="tab" type="button" aria-pressed="false">Short Break</button>
+      <button id="tab-long" class="tab" type="button" aria-pressed="false">Long Break</button>
+    </div>
+
     <div class="bubble-wrap">
       <p id="bubble" class="bubble" lang="tl" aria-live="polite">Tara, trabaho na.</p>
     </div>
@@ -73,6 +79,11 @@
       <input id="set-rounds" type="number" inputmode="numeric" min="1" max="12" step="1" value="4">
     </div>
     <p class="note">Changes apply from the next round or break.</p>
+    <label class="check" for="set-auto">
+      <input id="set-auto" type="checkbox">
+      <span>Auto-start the next timer</span>
+    </label>
+    <p class="note">Off: when time is up, the alarm rings and the timer waits for you.</p>
     <label class="check" for="set-spicy">
       <input id="set-spicy" type="checkbox" checked>
       <span>Let Kamatis curse a little</span>

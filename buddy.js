@@ -3,6 +3,7 @@
 
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const DAY_MS = 86400000;
+  const COMEBACKS_SHOWN = 3;
 
   function count(v) {
     return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
@@ -63,7 +64,17 @@
       const i = Math.min(Math.floor(random() * pool.length), pool.length - 1);
       const text = pool[i].replace(/\{n\}/g, String(n));
       lastText = pool[i];
-      return { text, mood: entry.mood, comebacks: (entry.comebacks || []).map((c) => ({ ...c })) };
+      return { text, mood: entry.mood, comebacks: pickComebacks(entry.comebacks || []) };
+    }
+
+    // Up to 3 clap-backs, drawn at random so the choices change from roast to roast.
+    function pickComebacks(list) {
+      const a = list.map((c) => ({ ...c }));
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.min(i, Math.floor(random() * (i + 1)));
+        const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a.slice(0, COMEBACKS_SHOWN);
     }
 
     function react(event) {
@@ -121,7 +132,8 @@
           return speak('focusDone', 0);
         }
         case 'breakStart':
-          if (prev === 'focusSkipped') return null;
+          // Praise only a long break that follows a finished round.
+          if (prev === 'focusSkipped' || event.earned === false) return null;
           return event.phase === 'long' ? speak('longBreak', 0) : null;
         case 'breakDone':
           stats.skipsInRow = 0;
@@ -133,7 +145,10 @@
         case 'focusSkipped':
           return speak('focusSkipped', 0);
         case 'overtime':
-          if (event.minutes === 1 || event.minutes === 3 || event.minutes === 7) return speak('overtime' + event.minutes, event.minutes);
+          // Past the end of focus = still working (overwork). Past the end of a break = overtime.
+          if (event.minutes === 1 || event.minutes === 3 || event.minutes === 7) {
+            return speak((event.phase === 'focus' ? 'overwork' : 'overtime') + event.minutes, event.minutes);
+          }
           return null;
         default:
           return null;
