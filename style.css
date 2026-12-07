@@ -224,3 +224,23 @@ button:focus-visible, input:focus-visible { outline: 3px solid #3A2418; outline-
 }
 
 .time.over { color: #D9482F; }
+
+/* Desktop: use the room. Wider column, bigger tomato and clock. */
+@media (min-width: 720px) {
+  .app { max-width: 680px; padding: 12px 24px 40px; }
+  .topbar { margin-bottom: 20px; padding-bottom: 8px; }
+  .brand { font-size: 20px; }
+  .tabs { margin-bottom: 16px; }
+  .tab { padding: 8px 20px; font-size: 16px; }
+  .bubble-wrap { min-height: 84px; }
+  .bubble { padding: 14px 22px; font-size: 19px; max-width: 520px; }
+  .face { width: 190px; height: 190px; }
+  .time { font-size: 88px; margin-top: 8px; }
+  .mode { font-size: 14px; }
+  .btns { gap: 12px; margin-top: 20px; }
+  .btn { min-height: 52px; padding: 12px 40px; font-size: 19px; }
+  .comebacks { max-width: 460px; margin-top: 24px; }
+  .comebacks button { font-size: 16px; }
+  .stats { font-size: 15px; margin-top: 18px; }
+  .settings .btn { min-height: 44px; padding: 10px 22px; font-size: 16px; }
+}
