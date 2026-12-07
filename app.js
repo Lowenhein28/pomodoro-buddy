@@ -53,38 +53,53 @@
       return s.status === 'running' && s.phase === 'focus' ? 'focused' : 'idle';
     }
 
-    function handle(event) {
-      const reaction = PB.say(event);
+    function show(reaction) {
       clearComebacks();
-      if (reaction) {
-        el.bubble.textContent = reaction.text;
-        PB.renderFace(el.face, reaction.mood);
-        for (const c of reaction.comebacks) {
-          const b = doc.createElement('button');
-          b.type = 'button';
-          b.textContent = c.label;
-          b.addEventListener('click', () => {
-            el.bubble.textContent = c.reply;
-            PB.renderFace(el.face, c.mood);
-            clearComebacks();
-          });
-          el.comebacks.appendChild(b);
-        }
-        sound.play(reaction.comebacks.length ? 'roast' : 'praise');
+      el.bubble.textContent = reaction.text;
+      PB.renderFace(el.face, reaction.mood);
+      for (const c of reaction.comebacks) {
+        const b = doc.createElement('button');
+        b.type = 'button';
+        b.textContent = c.label;
+        b.addEventListener('click', () => {
+          el.bubble.textContent = c.reply;
+          PB.renderFace(el.face, c.mood);
+          clearComebacks();
+        });
+        el.comebacks.appendChild(b);
       }
-      if (event.type === 'focusDone') sound.play('focusDone');
-      if (event.type === 'breakDone') sound.play('breakDone');
-      save();
-      return !!reaction;
     }
 
-    // A batch can hold a reaction followed by a quiet event (focusDone, then breakStart).
-    // The face rests only when nothing in the batch spoke, so a proud face is not wiped.
+    // Every event goes to the buddy (so stats stay right), but only the last reaction
+    // is shown and one sound plays, so a long sleep catches up with a single bubble.
     function run(events) {
-      let spoke = false;
-      for (const e of events) spoke = handle(e) || spoke;
-      if (events.length && !spoke) PB.renderFace(el.face, restingMood());
+      let last = null;
+      let tone = null;
+      for (const e of events) {
+        const reaction = PB.say(e);
+        if (reaction) last = reaction;
+        if (e.type === 'focusDone' || e.type === 'breakDone') tone = e.type;
+      }
+      if (last) {
+        show(last);
+        sound.play(tone || (last.comebacks.length ? 'roast' : 'praise'));
+      } else {
+        if (events.length) PB.renderFace(el.face, restingMood());
+        if (tone) sound.play(tone);
+      }
+      if (events.length) save();
       render();
+    }
+
+    // Drain the clock: one tick makes one phase change, a long sleep needs several.
+    function tickAll() {
+      const events = [];
+      for (let i = 0; i < 20; i++) {
+        const batch = timer.tick();
+        if (!batch.length) break;
+        events.push(...batch);
+      }
+      run(events);
     }
 
     function pad(n) { return String(n).padStart(2, '0'); }
@@ -159,7 +174,7 @@
     save();
     render();
 
-    root.setInterval(() => run(timer.tick()), 250);
+    root.setInterval(() => tickAll(), 250);
   }
 
   if (typeof document !== 'undefined') {
