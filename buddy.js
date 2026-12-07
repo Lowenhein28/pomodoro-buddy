@@ -22,6 +22,8 @@
       dayStreak: count(r.dayStreak),
       lastRoundDay: dayOrNull(r.lastRoundDay),
       skipsInRow: count(r.skipsInRow),
+      openerDay: dayOrNull(r.openerDay),
+      lateDay: dayOrNull(r.lateDay),
     };
   }
 
@@ -73,12 +75,22 @@
       switch (event.type) {
         case 'focusStart': {
           const h = date.getHours();
-          if (h === 23 || h <= 4) return speak('late', 0);
+          if ((h === 23 || h <= 4) && stats.lateDay !== today) {
+            stats.lateDay = today;
+            return speak('late', 0);
+          }
+          if (stats.openerDay === today) return null;
           if (stats.lastRoundDay) {
             const away = daysBetween(stats.lastRoundDay, today);
-            if (away >= 3) return speak('welcomeBack', away);
+            if (away >= 3) {
+              stats.openerDay = today;
+              return speak('welcomeBack', away);
+            }
           }
-          if (event.round === 1 && stats.roundsToday === 0) return speak('greeting', 0);
+          if (event.round === 1 && stats.roundsToday === 0) {
+            stats.openerDay = today;
+            return speak('greeting', 0);
+          }
           return null;
         }
         case 'pause':

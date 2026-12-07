@@ -255,7 +255,7 @@ test('createBuddy tolerates junk stats', () => {
 });
 
 test('normalizeStats handles junk', () => {
-  const clean = { day: null, roundsToday: 0, cleanStreakToday: 0, dayStreak: 0, lastRoundDay: null, skipsInRow: 0 };
+  const clean = { day: null, roundsToday: 0, cleanStreakToday: 0, dayStreak: 0, lastRoundDay: null, skipsInRow: 0, openerDay: null, lateDay: null };
   for (const junk of [null, undefined, 'x', 42, [], { roundsToday: -5, dayStreak: 'lots', day: 7 }])
     assert.deepEqual(normalizeStats(junk), clean);
 });
@@ -263,11 +263,45 @@ test('normalizeStats handles junk', () => {
 test('normalizeStats keeps good values, floors decimals, rejects bad days', () => {
   const s = normalizeStats({ day: '2026-12-07', roundsToday: 2.7, cleanStreakToday: 1, dayStreak: 3,
     lastRoundDay: 'not-a-day', skipsInRow: NaN });
-  assert.deepEqual(s, { day: '2026-12-07', roundsToday: 2, cleanStreakToday: 1, dayStreak: 3, lastRoundDay: null, skipsInRow: 0 });
+  assert.deepEqual(s, { day: '2026-12-07', roundsToday: 2, cleanStreakToday: 1, dayStreak: 3, lastRoundDay: null, skipsInRow: 0, openerDay: null, lateDay: null });
   assert.equal(normalizeStats({ roundsToday: Infinity }).roundsToday, 0);
 });
 
 test('default lines are used when none are given', () => {
   const b = createBuddy({ now });
   assert.ok(b.react({ type: 'focusStart', round: 1 }).text.length > 0);
+});
+
+test('late is spoken once per day, then falls through', () => {
+  clock = at(2026, 12, 7, 23, 30);
+  const b = make({ lastRoundDay: '2026-12-06', day: '2026-12-06' });
+  assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'late');
+  assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'hello');
+  assert.equal(b.react({ type: 'focusStart', round: 1 }), null);
+  assert.equal(b.getStats().lateDay, '2026-12-07');
+});
+
+test('welcomeBack is spoken once even if focusStart repeats before any focusDone', () => {
+  const b = make({ lastRoundDay: '2026-12-01', day: '2026-12-01' });
+  assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'away 6 days');
+  assert.equal(b.react({ type: 'focusStart', round: 1 }), null);
+  assert.equal(b.getStats().openerDay, '2026-12-07');
+});
+
+test('a reloaded buddy does not repeat the opener of the day, but speaks again tomorrow', () => {
+  const b = make();
+  assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'hello');
+  const saved = JSON.parse(JSON.stringify(b.getStats()));
+  const reloaded = make(saved);
+  assert.equal(reloaded.react({ type: 'focusStart', round: 1 }), null);
+  clock = at(2026, 12, 8);
+  assert.equal(reloaded.react({ type: 'focusStart', round: 1 }).text, 'hello');
+});
+
+test('late today does not block tomorrow night', () => {
+  clock = at(2026, 12, 7, 23, 30);
+  const b = make();
+  assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'late');
+  clock = at(2026, 12, 8, 23, 30);
+  assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'late');
 });
