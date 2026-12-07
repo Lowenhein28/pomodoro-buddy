@@ -182,3 +182,5 @@ button:focus-visible, input:focus-visible { outline: 3px solid #3A2418; outline-
 @media (prefers-reduced-motion: reduce) {
   .face .bob, .face.pop .tomato { animation: none; }
 }
+
+.time.over { color: #E4553B; }
