@@ -1,0 +1,273 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createBuddy, normalizeStats } = require('../buddy.js');
+
+const mk = (mood, lines, comebacks) => ({ mood, lines, comebacks });
+const CB = [{ label: 'cb', reply: 'r', mood: 'smug' }];
+const fake = {
+  greeting: mk('idle', ['hello']),
+  late: mk('sleepy', ['late']),
+  welcomeBack: mk('shocked', ['away {n} days']),
+  pauseALot: mk('smug', ['pause {n}'], CB),
+  focusDone: mk('proud', ['done']),
+  cleanRound: mk('proud', ['clean']),
+  streak: mk('proud', ['streak {n}']),
+  dayStreak: mk('proud', ['daystreak {n}']),
+  longBreak: mk('proud', ['long']),
+  breakDone: mk('focused', ['bdone']),
+  breakSkipped: mk('shocked', ['skip'], CB),
+  breakSkippedAgain: mk('annoyed', ['skipagain'], CB),
+  focusSkipped: mk('smug', ['fskip'], CB),
+  overtime1: mk('smug', ['ot1'], CB),
+  overtime3: mk('annoyed', ['ot3'], CB),
+  overtime7: mk('annoyed', ['ot7'], CB),
+};
+
+let clock;
+const now = () => clock;
+const at = (y, m, d, h = 12, min = 0) => new Date(y, m - 1, d, h, min);
+test.beforeEach(() => { clock = at(2026, 12, 7); });
+
+const make = (stats, lines = fake, extra = {}) => createBuddy({ lines, now, stats, ...extra });
+
+test('focusStart round 1 first of the day greets', () => {
+  const r = make().react({ type: 'focusStart', round: 1 });
+  assert.equal(r.text, 'hello');
+  assert.equal(r.mood, 'idle');
+  assert.deepEqual(r.comebacks, []);
+});
+
+test('focusStart is silent after rounds already done today, or for round 2', () => {
+  const b = make();
+  assert.equal(b.react({ type: 'focusStart', round: 2 }), null);
+  b.react({ type: 'focusDone', round: 1, pauses: 0 });
+  assert.equal(b.react({ type: 'focusStart', round: 1 }), null);
+});
+
+test('focusStart late at night (23 and 0 to 4) says late, 5 does not', () => {
+  for (const h of [23, 0, 3, 4]) {
+    clock = at(2026, 12, 7, h);
+    assert.equal(make().react({ type: 'focusStart', round: 1 }).text, 'late', 'hour ' + h);
+  }
+  clock = at(2026, 12, 7, 5);
+  assert.equal(make().react({ type: 'focusStart', round: 1 }).text, 'hello');
+});
+
+test('focusStart welcomes back after 3 or more days away', () => {
+  const stats = { lastRoundDay: '2026-12-04', day: '2026-12-04' };
+  assert.equal(make(stats).react({ type: 'focusStart', round: 1 }).text, 'away 3 days');
+  assert.equal(make({ lastRoundDay: '2026-12-05', day: '2026-12-05' }).react({ type: 'focusStart', round: 1 }).text, 'hello');
+});
+
+test('late beats welcomeBack', () => {
+  clock = at(2026, 12, 7, 1);
+  assert.equal(make({ lastRoundDay: '2026-11-01' }).react({ type: 'focusStart', round: 1 }).text, 'late');
+});
+
+test('first two pauses are ignored, third gets a roast', () => {
+  const b = make();
+  assert.equal(b.react({ type: 'pause', phase: 'focus', count: 1 }), null);
+  assert.equal(b.react({ type: 'pause', phase: 'focus', count: 2 }), null);
+  assert.match(b.react({ type: 'pause', phase: 'focus', count: 3 }).text, /3/);
+});
+
+test('pause roast at 6, not 4, and not in a break', () => {
+  const b = make();
+  assert.match(b.react({ type: 'pause', phase: 'focus', count: 6 }).text, /6/);
+  assert.equal(b.react({ type: 'pause', phase: 'focus', count: 4 }), null);
+  assert.equal(b.react({ type: 'pause', phase: 'short', count: 3 }), null);
+});
+
+test('pause roast carries comebacks', () => {
+  assert.deepEqual(make().react({ type: 'pause', phase: 'focus', count: 3 }).comebacks, CB);
+});
+
+test('resume is silent', () => {
+  assert.equal(make().react({ type: 'resume', phase: 'focus' }), null);
+});
+
+test('focusDone updates stats and speaks plain focusDone when paused', () => {
+  const b = make();
+  const r = b.react({ type: 'focusDone', round: 1, pauses: 2 });
+  assert.equal(r.text, 'done');
+  assert.equal(r.mood, 'proud');
+  const s = b.getStats();
+  assert.equal(s.roundsToday, 1);
+  assert.equal(s.cleanStreakToday, 1);
+  assert.equal(s.dayStreak, 1);
+  assert.equal(s.lastRoundDay, '2026-12-07');
+  assert.equal(s.day, '2026-12-07');
+});
+
+test('focusDone with no pauses says cleanRound', () => {
+  assert.equal(make().react({ type: 'focusDone', round: 1, pauses: 0 }).text, 'clean');
+});
+
+test('focusDone third clean round in a row says streak with the count', () => {
+  const b = make();
+  b.react({ type: 'focusDone', round: 1, pauses: 0 });
+  b.react({ type: 'focusDone', round: 2, pauses: 0 });
+  assert.equal(b.react({ type: 'focusDone', round: 3, pauses: 0 }).text, 'streak 3');
+});
+
+test('focusDone first round of the day with day streak 2+ says dayStreak', () => {
+  const b = make({ day: '2026-12-06', lastRoundDay: '2026-12-06', dayStreak: 1, roundsToday: 2 });
+  assert.equal(b.react({ type: 'focusDone', round: 1, pauses: 0 }).text, 'daystreak 2');
+  assert.equal(b.getStats().dayStreak, 2);
+});
+
+test('dayStreak is unchanged when lastRoundDay is today', () => {
+  const b = make({ day: '2026-12-07', lastRoundDay: '2026-12-07', dayStreak: 4, roundsToday: 1 });
+  b.react({ type: 'focusDone', round: 2, pauses: 0 });
+  assert.equal(b.getStats().dayStreak, 4);
+});
+
+test('dayStreak resets to 1 after a gap', () => {
+  const b = make({ day: '2026-12-04', lastRoundDay: '2026-12-04', dayStreak: 9, roundsToday: 1 });
+  b.react({ type: 'focusDone', round: 1, pauses: 1 });
+  assert.equal(b.getStats().dayStreak, 1);
+});
+
+test('breakStart speaks only for long breaks', () => {
+  const b = make();
+  assert.equal(b.react({ type: 'breakStart', phase: 'short' }), null);
+  assert.equal(b.react({ type: 'breakStart', phase: 'long' }).text, 'long');
+});
+
+test('breakDone speaks and clears skipsInRow', () => {
+  const b = make();
+  b.react({ type: 'breakSkipped', phase: 'short' });
+  assert.equal(b.getStats().skipsInRow, 1);
+  assert.equal(b.react({ type: 'breakDone', phase: 'short' }).text, 'bdone');
+  assert.equal(b.getStats().skipsInRow, 0);
+});
+
+test('breakSkipped, then again; also resets clean streak', () => {
+  const b = make();
+  b.react({ type: 'focusDone', round: 1, pauses: 0 });
+  assert.equal(b.getStats().cleanStreakToday, 1);
+  const r1 = b.react({ type: 'breakSkipped', phase: 'short' });
+  assert.equal(r1.text, 'skip');
+  assert.equal(r1.mood, 'shocked');
+  assert.equal(b.getStats().cleanStreakToday, 0);
+  const r2 = b.react({ type: 'breakSkipped', phase: 'short' });
+  assert.equal(r2.text, 'skipagain');
+  assert.equal(r2.comebacks.length, 1);
+  assert.equal(b.getStats().skipsInRow, 2);
+});
+
+test('focusSkipped speaks and changes no stats', () => {
+  const b = make({ day: '2026-12-07' });
+  const before = b.getStats();
+  assert.equal(b.react({ type: 'focusSkipped', round: 1 }).text, 'fskip');
+  assert.deepEqual(b.getStats(), before);
+});
+
+test('overtime picks the line by minutes', () => {
+  const b = make();
+  assert.equal(b.react({ type: 'overtime', minutes: 1 }).text, 'ot1');
+  assert.equal(b.react({ type: 'overtime', minutes: 3 }).text, 'ot3');
+  assert.equal(b.react({ type: 'overtime', minutes: 7 }).text, 'ot7');
+});
+
+test('unknown events return null', () => {
+  assert.equal(make().react({ type: 'bogus' }), null);
+  assert.equal(make().react(null), null);
+});
+
+test('never the same line twice in a row', () => {
+  const lines = { ...fake, focusDone: mk('proud', ['a', 'b']) };
+  const b = make(undefined, lines, { random: () => 0 });
+  let prev = null;
+  for (let i = 0; i < 50; i++) {
+    const text = b.react({ type: 'focusDone', round: 1, pauses: 1 }).text;
+    assert.notEqual(text, prev);
+    prev = text;
+  }
+});
+
+test('never repeats with real randomness either', () => {
+  const lines = { ...fake, focusSkipped: mk('smug', ['a', 'b', 'c']) };
+  const b = make(undefined, lines);
+  let prev = null;
+  for (let i = 0; i < 200; i++) {
+    const text = b.react({ type: 'focusSkipped', round: 1 }).text;
+    assert.notEqual(text, prev);
+    prev = text;
+  }
+});
+
+test('a one-line pool does not hang', () => {
+  const b = make();
+  assert.equal(b.react({ type: 'focusSkipped', round: 1 }).text, 'fskip');
+  assert.equal(b.react({ type: 'focusSkipped', round: 1 }).text, 'fskip');
+});
+
+test('midnight resets today but keeps the day streak', () => {
+  clock = at(2026, 12, 7, 23, 50);
+  const b = make();
+  b.react({ type: 'focusDone', round: 1, pauses: 0 });
+  assert.equal(b.getStats().dayStreak, 1);
+  clock = at(2026, 12, 8, 0, 5);
+  b.react({ type: 'focusDone', round: 1, pauses: 0 });
+  const s = b.getStats();
+  assert.equal(s.roundsToday, 1);
+  assert.equal(s.cleanStreakToday, 1);
+  assert.equal(s.dayStreak, 2);
+  assert.equal(s.day, '2026-12-08');
+});
+
+test('a day with no finished round does not continue the streak', () => {
+  const b = make({ day: '2026-12-06', lastRoundDay: '2026-12-05', dayStreak: 3, roundsToday: 0 });
+  b.react({ type: 'focusDone', round: 1, pauses: 0 });
+  assert.equal(b.getStats().dayStreak, 1);
+});
+
+test('clock moved backwards does not break the streak maths', () => {
+  const b = make({ day: '2026-12-20', lastRoundDay: '2026-12-20', dayStreak: 5, roundsToday: 3, cleanStreakToday: 2 });
+  b.react({ type: 'focusDone', round: 1, pauses: 0 });
+  const s = b.getStats();
+  assert.equal(s.dayStreak, 1);
+  assert.equal(s.roundsToday, 1);
+  assert.equal(s.lastRoundDay, '2026-12-07');
+  for (const k of ['roundsToday', 'cleanStreakToday', 'dayStreak', 'skipsInRow']) assert.ok(s[k] >= 0, k);
+});
+
+test('clock moved backwards then focusStart does not say welcomeBack', () => {
+  const b = make({ day: '2026-12-20', lastRoundDay: '2026-12-20' });
+  assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'hello');
+});
+
+test('getStats is JSON safe and a copy', () => {
+  const b = make();
+  b.react({ type: 'focusDone', round: 1, pauses: 0 });
+  const s = b.getStats();
+  assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
+  s.roundsToday = 99;
+  assert.equal(b.getStats().roundsToday, 1);
+});
+
+test('createBuddy tolerates junk stats', () => {
+  for (const junk of [null, 'x', 42, [], { roundsToday: -5 }]) {
+    const b = make(junk);
+    assert.doesNotThrow(() => b.react({ type: 'focusDone', round: 1, pauses: 0 }));
+  }
+});
+
+test('normalizeStats handles junk', () => {
+  const clean = { day: null, roundsToday: 0, cleanStreakToday: 0, dayStreak: 0, lastRoundDay: null, skipsInRow: 0 };
+  for (const junk of [null, undefined, 'x', 42, [], { roundsToday: -5, dayStreak: 'lots', day: 7 }])
+    assert.deepEqual(normalizeStats(junk), clean);
+});
+
+test('normalizeStats keeps good values, floors decimals, rejects bad days', () => {
+  const s = normalizeStats({ day: '2026-12-07', roundsToday: 2.7, cleanStreakToday: 1, dayStreak: 3,
+    lastRoundDay: 'not-a-day', skipsInRow: NaN });
+  assert.deepEqual(s, { day: '2026-12-07', roundsToday: 2, cleanStreakToday: 1, dayStreak: 3, lastRoundDay: null, skipsInRow: 0 });
+  assert.equal(normalizeStats({ roundsToday: Infinity }).roundsToday, 0);
+});
+
+test('default lines are used when none are given', () => {
+  const b = createBuddy({ now });
+  assert.ok(b.react({ type: 'focusStart', round: 1 }).text.length > 0);
+});
