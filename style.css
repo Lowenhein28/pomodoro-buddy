@@ -178,6 +178,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid #3A2418; outline-
   font-size: 16px;
 }
 .note { margin: 4px 0 0; font-size: 14px; color: #8F5539; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; font-size: 16px; cursor: pointer; }
+.check input { width: 22px; height: 22px; margin: 0; accent-color: #D9482F; flex: none; }
 .settings-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
 @media (prefers-reduced-motion: reduce) {

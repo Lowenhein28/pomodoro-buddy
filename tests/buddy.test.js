@@ -332,3 +332,24 @@ test('skipsInRow resets at day rollover', () => {
   assert.equal(b.react({ type: 'breakSkipped', phase: 'short' }).text, 'skip');
   assert.equal(b.getStats().skipsInRow, 1);
 });
+
+test('spicy lines are used only when spicy is on', () => {
+  const lines = { breakDone: { mood: 'focused', lines: ['clean a', 'clean b'], spicy: ['spicy a', 'spicy b'] } };
+  const said = (extra) => {
+    const b = createBuddy({ lines, now, ...extra });
+    const out = new Set();
+    for (let i = 0; i < 80; i++) out.add(b.react({ type: 'breakDone', phase: 'short' }).text);
+    return out;
+  };
+  assert.deepEqual([...said({})].sort(), ['clean a', 'clean b']);
+  assert.deepEqual([...said({ spicy: () => false })].sort(), ['clean a', 'clean b']);
+  assert.deepEqual([...said({ spicy: () => true })].sort(), ['clean a', 'clean b', 'spicy a', 'spicy b']);
+});
+
+test('spicy can be switched while running', () => {
+  const lines = { breakDone: { mood: 'focused', lines: ['clean a', 'clean b'], spicy: ['spicy a'] } };
+  let on = true;
+  const b = createBuddy({ lines, now, spicy: () => on });
+  on = false;
+  for (let i = 0; i < 40; i++) assert.match(b.react({ type: 'breakDone', phase: 'short' }).text, /^clean/);
+});

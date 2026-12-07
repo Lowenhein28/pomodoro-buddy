@@ -48,6 +48,8 @@
     const lines = o.lines || defaultLines();
     const random = o.random || Math.random;
     const now = o.now || (() => new Date());
+    // A function, so the setting can be switched while the page is open.
+    const spicy = typeof o.spicy === 'function' ? o.spicy : () => false;
     const stats = normalizeStats(o.stats);
     let lastText = null;
     let lastType = null;
@@ -55,8 +57,9 @@
     function speak(situation, n) {
       const entry = lines[situation];
       if (!entry || !entry.lines || !entry.lines.length) return null;
-      let pool = entry.lines.filter((l) => l !== lastText);
-      if (!pool.length) pool = entry.lines;
+      const all = spicy() && entry.spicy ? entry.lines.concat(entry.spicy) : entry.lines;
+      let pool = all.filter((l) => l !== lastText);
+      if (!pool.length) pool = all;
       const i = Math.min(Math.floor(random() * pool.length), pool.length - 1);
       const text = pool[i].replace(/\{n\}/g, String(n));
       lastText = pool[i];

@@ -34,3 +34,23 @@ test('lines are short, with no emoji', () => {
     }
   }
 });
+
+const CURSE = /\b(tangina|gago|putek|pucha|bwisit|leche|lintik)\b/i;
+
+test('every situation has spicy lines, and only spicy lines curse', () => {
+  for (const [k, v] of Object.entries(LINES)) {
+    assert.ok(Array.isArray(v.spicy) && v.spicy.length >= 4, k + ' needs 4 spicy lines');
+    assert.equal(new Set([...v.lines, ...v.spicy]).size, v.lines.length + v.spicy.length, k + ' has duplicates');
+    for (const s of v.spicy) {
+      assert.ok(CURSE.test(s), k + ': spicy line has no curse word: ' + s);
+      assert.ok(s.length <= 100, k + ': too long: ' + s);
+    }
+    const clean = [...v.lines, ...(v.comebacks || []).flatMap(c => [c.label, c.reply])];
+    for (const s of clean) assert.ok(!CURSE.test(s), k + ': curse word in a clean line: ' + s);
+  }
+});
+
+test('spicy lines keep {n} where the situation has a number', () => {
+  for (const k of ['welcomeBack', 'pauseALot', 'streak', 'dayStreak'])
+    for (const s of [...LINES[k].lines, ...LINES[k].spicy]) assert.ok(s.includes('{n}'), k + ': ' + s);
+});

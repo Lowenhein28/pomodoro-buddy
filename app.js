@@ -25,7 +25,7 @@
       bubble: $('bubble'), face: $('face'), time: $('time'), mode: $('mode'),
       main: $('btn-main'), skip: $('btn-skip'), comebacks: $('comebacks'), stats: $('stats'),
       mute: $('btn-mute'), settings: $('btn-settings'), dialog: $('settings'),
-      form: $('settings-form'), cancel: $('btn-cancel'), reset: $('btn-reset'),
+      form: $('settings-form'), spicy: $('set-spicy'), cancel: $('btn-cancel'), reset: $('btn-reset'),
       inputs: {
         focusMin: $('set-focus'), shortMin: $('set-short'),
         longMin: $('set-long'), roundsBeforeLong: $('set-rounds'),
@@ -35,15 +35,16 @@
     const saved = load();
     const durations = PB.clampDurations(saved.durations);
     let muted = saved.muted === true;
+    let spicy = saved.spicy !== false; // mild curse words, on unless switched off
     const timer = PB.createTimer({ now: Date.now, durations });
-    buddy = PB.createBuddy({ stats: PB.normalizeStats(saved.stats) });
+    buddy = PB.createBuddy({ stats: PB.normalizeStats(saved.stats), spicy: () => spicy });
     PB.say = say;
     const sound = PB.createSound();
     sound.setMuted(muted);
 
     function save() {
       try {
-        root.localStorage.setItem(KEY, JSON.stringify({ durations, stats: buddy.getStats(), muted }));
+        root.localStorage.setItem(KEY, JSON.stringify({ durations, stats: buddy.getStats(), muted, spicy }));
       } catch (e) { /* storage may be blocked */ }
     }
 
@@ -166,6 +167,7 @@
 
     function fillInputs() {
       for (const k of Object.keys(el.inputs)) el.inputs[k].value = durations[k];
+      el.spicy.checked = spicy;
     }
     el.settings.addEventListener('click', () => { fillInputs(); el.dialog.showModal(); });
     el.cancel.addEventListener('click', () => el.dialog.close());
@@ -175,6 +177,7 @@
       for (const k of Object.keys(el.inputs)) raw[k] = el.inputs[k].value;
       Object.assign(durations, PB.clampDurations(raw));
       timer.setDurations(durations);
+      spicy = el.spicy.checked;
       fillInputs();
       save();
       render();
