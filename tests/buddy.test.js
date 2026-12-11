@@ -454,3 +454,19 @@ test('promise count survives a reload, and is reset when the saved day is old', 
   assert.equal(make({ day: '2026-12-07', promisesToday: 4 }).clapBack(p).text, 'last 5');
   assert.equal(make({ day: '2026-12-01', promisesToday: 4 }).clapBack(p).text, 'last 1');
 });
+
+test('lines can be a function, so the language can switch mid-session', () => {
+  const en = { ...fake, breakDone: mk('focused', ['english']) };
+  let set = fake;
+  const b = make(undefined, () => set);
+  assert.equal(b.react({ type: 'breakDone' }).text, 'bdone');
+  set = en;
+  assert.equal(b.react({ type: 'breakDone' }).text, 'english');
+});
+
+test('greet says a greeting without using up the opener of the day', () => {
+  const b = make();
+  assert.equal(b.greet().text, 'hello');
+  assert.equal(b.getStats().openerDay, null);
+  assert.equal(b.react({ type: 'focusStart', round: 1 }).text, 'hello');
+});

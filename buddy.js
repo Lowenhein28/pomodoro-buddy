@@ -49,7 +49,9 @@
 
   function createBuddy(opts) {
     const o = opts || {};
-    const lines = o.lines || defaultLines();
+    // An object, or a function returning one so the language can switch while the page is open.
+    const fixed = o.lines || defaultLines();
+    const getLines = typeof o.lines === 'function' ? o.lines : () => fixed;
     const random = o.random || Math.random;
     const now = o.now || (() => new Date());
     // A function, so the setting can be switched while the page is open.
@@ -59,7 +61,7 @@
     let lastType = null;
 
     function speak(situation, n) {
-      const entry = lines[situation];
+      const entry = (getLines() || {})[situation];
       if (!entry || !entry.lines || !entry.lines.length) return null;
       const all = spicy() && entry.spicy ? entry.lines.concat(entry.spicy) : entry.lines;
       const said = recent[situation] || (recent[situation] = []);
@@ -175,7 +177,10 @@
       }
     }
 
-    return { react, clapBack, getStats: () => ({ ...stats }) };
+    // A greeting on demand (after a language switch). Leaves the stats alone.
+    function greet() { return speak('greeting', 0); }
+
+    return { react, clapBack, greet, getStats: () => ({ ...stats }) };
   }
 
   const api = { normalizeStats, createBuddy };
