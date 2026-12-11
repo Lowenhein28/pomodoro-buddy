@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pomodoro Buddy</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <main class="app">
@@ -89,6 +89,14 @@
       <input id="set-spicy" type="checkbox" checked>
       <span>Let Kamatis curse a little</span>
     </label>
+    <div class="field">
+      <label for="set-lang">Kamatis speaks</label>
+      <select id="set-lang">
+        <option value="auto">Auto (from your device)</option>
+        <option value="tl">Taglish</option>
+        <option value="en">English</option>
+      </select>
+    </div>
     <div class="settings-btns">
       <button id="btn-save" class="btn" type="submit">Save</button>
       <button id="btn-cancel" class="quiet" type="button">Cancel</button>
@@ -97,11 +105,13 @@
     </form>
   </dialog>
 
-  <script src="timer.js?v=5"></script>
-  <script src="lines.js?v=5"></script>
-  <script src="buddy.js?v=5"></script>
-  <script src="face.js?v=5"></script>
-  <script src="sound.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="timer.js?v=6"></script>
+  <script src="lang.js?v=6"></script>
+  <script src="lines.js?v=6"></script>
+  <script src="lines-en.js?v=6"></script>
+  <script src="buddy.js?v=6"></script>
+  <script src="face.js?v=6"></script>
+  <script src="sound.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

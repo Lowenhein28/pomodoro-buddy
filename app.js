@@ -2,7 +2,6 @@
   'use strict';
 
   const KEY = 'pomodoro-buddy-v1';
-  const FALLBACK_GREETING = 'Tara, trabaho na.';
   let buddy = null;
 
   // All dialogue goes through here. For AI replies later, keep buddy.react for the stats and
@@ -25,7 +24,7 @@
       bubble: $('bubble'), face: $('face'), time: $('time'), mode: $('mode'),
       main: $('btn-main'), skip: $('btn-skip'), comebacks: $('comebacks'), stats: $('stats'),
       mute: $('btn-mute'), settings: $('btn-settings'), dialog: $('settings'),
-      form: $('settings-form'), spicy: $('set-spicy'), auto: $('set-auto'),
+      form: $('settings-form'), spicy: $('set-spicy'), auto: $('set-auto'), lang: $('set-lang'),
       cancel: $('btn-cancel'), reset: $('btn-reset'),
       tabs: { focus: $('tab-focus'), short: $('tab-short'), long: $('tab-long') },
       inputs: {
@@ -39,19 +38,32 @@
     let muted = saved.muted === true;
     let spicy = saved.spicy !== false; // mild curse words, on unless switched off
     let auto = saved.auto === true;    // start the next timer by itself, off unless switched on
+    let lang = PB.normalizeLang(saved.lang); // 'auto' picks Taglish or English from the device
+    const env = PB.deviceEnv();
+    const spoken = () => PB.resolveLang(lang, env);
     const timer = PB.createTimer({ now: Date.now, durations, auto: () => auto });
-    buddy = PB.createBuddy({ stats: PB.normalizeStats(saved.stats), spicy: () => spicy });
+    buddy = PB.createBuddy({
+      stats: PB.normalizeStats(saved.stats),
+      spicy: () => spicy,
+      lines: () => (spoken() === 'en' ? PB.LINES_EN : PB.LINES),
+    });
     PB.say = say;
     const sound = PB.createSound();
     sound.setMuted(muted);
 
     function save() {
       try {
-        root.localStorage.setItem(KEY, JSON.stringify({ durations, stats: buddy.getStats(), muted, spicy, auto }));
+        root.localStorage.setItem(KEY, JSON.stringify({ durations, stats: buddy.getStats(), muted, spicy, auto, lang }));
       } catch (e) { /* storage may be blocked */ }
     }
 
     function clearComebacks() { el.comebacks.textContent = ''; }
+
+    // So screen readers pronounce Kamatis in the right language.
+    function applyLang() {
+      el.bubble.lang = spoken();
+      el.comebacks.lang = spoken();
+    }
 
     function restingMood() {
       const s = timer.getState();
@@ -179,6 +191,7 @@
       for (const k of Object.keys(el.inputs)) el.inputs[k].value = durations[k];
       el.spicy.checked = spicy;
       el.auto.checked = auto;
+      el.lang.value = lang;
     }
     el.settings.addEventListener('click', () => { fillInputs(); el.dialog.showModal(); });
     el.cancel.addEventListener('click', () => el.dialog.close());
@@ -190,23 +203,31 @@
       timer.setDurations(durations);
       spicy = el.spicy.checked;
       auto = el.auto.checked;
+      const before = spoken();
+      lang = PB.normalizeLang(el.lang.value);
+      if (spoken() !== before) {
+        applyLang();
+        const hi = buddy.greet();
+        if (hi) show(hi); else el.bubble.textContent = PB.UI_TEXT[spoken()].greeting;
+      }
       fillInputs();
       save();
       render();
       el.dialog.close();
     });
     el.reset.addEventListener('click', () => {
-      if (!root.confirm('Burahin lahat? Pati settings at streak mo, balik sa umpisa.')) return;
+      if (!root.confirm(PB.UI_TEXT[spoken()].reset)) return;
       try { root.localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
       root.location.reload();
     });
 
+    applyLang();
     // Opener: at most once a day, so the real Start press stays quiet afterwards.
     const opener = PB.say({ type: 'focusStart', round: 1 });
     if (opener && opener.text) {
       show(opener);
     } else {
-      el.bubble.textContent = FALLBACK_GREETING;
+      el.bubble.textContent = PB.UI_TEXT[spoken()].greeting;
     }
     save();
     render();

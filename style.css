@@ -137,7 +137,7 @@ body {
 
 /* Buttons */
 button { font-family: inherit; cursor: pointer; }
-button:focus-visible, input:focus-visible { outline: 3px solid #3A2418; outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #3A2418; outline-offset: 2px; }
 
 .btns { display: flex; gap: 8px; margin-top: 18px; }
 .btn {
@@ -203,7 +203,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #3A2418; outline-
 .settings h2 { margin: 0 0 14px; font-size: 20px; }
 .field { margin-bottom: 12px; }
 .field label { display: block; margin-bottom: 4px; font-size: 14px; }
-.field input {
+.field input, .field select {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
@@ -217,6 +217,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #3A2418; outline-
 .note { margin: 4px 0 0; font-size: 14px; color: #8F5539; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; font-size: 16px; cursor: pointer; }
 .check input { width: 22px; height: 22px; margin: 0; accent-color: #D9482F; flex: none; }
+.check + .field { margin-top: 12px; }
 .settings-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
 @media (prefers-reduced-motion: reduce) {
