@@ -65,7 +65,7 @@ test('cache name follows the asset version', () => {
   const { CACHE } = require('../sw.js');
   const v = read('index.html').match(/\?v=(\d+)"/)[1];
   assert.equal(CACHE, 'pomodoro-buddy-v' + v);
-  assert.equal(v, '10');
+  assert.equal(v, '11');
 });
 
 test('studio link is on the main screen and in Settings, opening safely in a new tab', () => {
@@ -74,4 +74,47 @@ test('studio link is on the main screen and in Settings, opening safely in a new
   assert.equal(html.split(link).length - 1, 2);
   assert.ok(html.indexOf(link) > html.indexOf('id="stats"'), 'main screen link sits under the stats');
   assert.ok(html.lastIndexOf(link) > html.indexOf('id="settings"'), 'second link is in Settings');
+});
+
+// Loads sw.js with a small fake browser around it and returns its event handlers.
+function loadWorker(existingCaches) {
+  const handlers = {};
+  const added = [];
+  const deleted = [];
+  global.self = { addEventListener: (t, f) => { handlers[t] = f; }, skipWaiting: () => {}, clients: { claim: () => {} }, location: { origin: 'https://x' } };
+  global.Request = class { constructor(url, init) { this.url = url; this.cache = (init || {}).cache || 'default'; } };
+  global.caches = {
+    open: async () => ({ addAll: async (list) => { added.push(...list); }, put: async () => {} }),
+    keys: async () => existingCaches,
+    delete: async (k) => { deleted.push(k); return true; },
+  };
+  delete require.cache[require.resolve('../sw.js')];
+  require('../sw.js');
+  delete global.self; delete global.Request; delete global.caches;
+  return { handlers, added, deleted };
+}
+const runEvent = async (handler) => {
+  let p;
+  handler({ waitUntil: (x) => { p = x; } });
+  await p;
+};
+
+test('install skips the browser cache so an update never saves old files', async () => {
+  const w = loadWorker([]);
+  global.self = { skipWaiting: () => {} };
+  global.caches = { open: async () => ({ addAll: async (list) => { w.added.push(...list); } }) };
+  global.Request = class { constructor(url, init) { this.url = url; this.cache = (init || {}).cache || 'default'; } };
+  try { await runEvent(w.handlers.install); } finally { delete global.self; delete global.caches; delete global.Request; }
+  assert.ok(w.added.length > 10);
+  for (const r of w.added) assert.equal(r.cache, 'reload', String(r.url || r));
+});
+
+test('activate removes only old Pomodoro Buddy caches, not other apps on the same site', async () => {
+  const { CACHE } = require('../sw.js');
+  const w = loadWorker([]);
+  const deleted = [];
+  global.self = { clients: { claim: () => {} } };
+  global.caches = { keys: async () => ['pomodoro-buddy-v1', CACHE, 'other-project-v3'], delete: async (k) => { deleted.push(k); return true; } };
+  try { await runEvent(w.handlers.activate); } finally { delete global.self; delete global.caches; }
+  assert.deepEqual(deleted, ['pomodoro-buddy-v1']);
 });

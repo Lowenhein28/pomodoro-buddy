@@ -1,20 +1,20 @@
 // Service worker: lets the app install and work offline.
 // Network first, so people online always get the newest files; the saved copy is only for offline.
 // When you bump ?v= in index.html, bump CACHE and FILES here too (tests/pwa.test.js checks).
-const CACHE = 'pomodoro-buddy-v10';
+const CACHE = 'pomodoro-buddy-v11';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'style.css?v=10',
-  'timer.js?v=10',
-  'lang.js?v=10',
-  'lines.js?v=10',
-  'lines-en.js?v=10',
-  'buddy.js?v=10',
-  'face.js?v=10',
-  'sound.js?v=10',
-  'app.js?v=10',
+  'style.css?v=11',
+  'timer.js?v=11',
+  'lang.js?v=11',
+  'lines.js?v=11',
+  'lines-en.js?v=11',
+  'buddy.js?v=11',
+  'face.js?v=11',
+  'sound.js?v=11',
+  'app.js?v=11',
   'icons/favicon.svg',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
@@ -24,13 +24,18 @@ const FILES = [
 
 if (typeof self !== 'undefined' && self.addEventListener) {
   self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+    // cache: 'reload' skips the browser's own cache, so an update never saves old files.
+    event.waitUntil(caches.open(CACHE)
+      .then((c) => c.addAll(FILES.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()));
   });
 
   self.addEventListener('activate', (event) => {
     event.waitUntil(
       caches.keys()
-        .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+        // Only our own old copies: other projects on the same site have their own caches.
+        .then((keys) => Promise.all(keys.filter((k) => k.startsWith('pomodoro-buddy-') && k !== CACHE)
+          .map((k) => caches.delete(k))))
         .then(() => self.clients.claim())
     );
   });

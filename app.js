@@ -178,7 +178,8 @@
     function fitCredit() {
       if (!el.credit) return;
       el.credit.hidden = false;
-      el.credit.hidden = doc.documentElement.scrollHeight > root.innerHeight;
+      // Measure the app, not the page: on phones 100vh is taller than the visible screen.
+      el.credit.hidden = el.credit.parentElement.getBoundingClientRect().bottom > root.innerHeight;
     }
 
     el.main.addEventListener('click', () => {
