@@ -302,7 +302,39 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .comebacks button { padding: 8px 12px; font-size: 14px; }
   .stats { grid-area: stats; margin-top: 6px; }
 }
+/* Tiny sideways phones: tabs share the top row, stats sit under the buttons, the name is
+   kept for screen readers only. Frees enough height for two rows of clap-backs. */
 @media (max-height: 340px) and (min-width: 560px) {
+  .app {
+    padding-top: 2px;
+    grid-template-columns: 1.3fr 1fr;
+    grid-template-areas:
+      "tabs top"
+      "bubble time"
+      "bubble mode"
+      "face btns"
+      "face stats"
+      "cb cb";
+    column-gap: 16px;
+  }
+  .topbar { justify-content: flex-end; margin-bottom: 4px; padding-bottom: 0; border-bottom: 0; }
+  .brand {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .tabs { margin-bottom: 4px; padding: 3px; }
+  .tab { padding: 8px 10px; font-size: 13px; }
+  .bubble-wrap { margin-bottom: 8px; }
+  .bubble { padding: 7px 12px; font-size: 14px; }
+  .face { width: 56px; height: 56px; }
   .time { font-size: 48px; margin-top: 0; }
   .btns { margin-top: 6px; }
+  .btn { padding: 10px 20px; font-size: 16px; }
+  .stats { margin-top: 4px; font-size: 13px; }
+  .comebacks { margin-top: 6px; gap: 4px; }
+  .comebacks button { padding: 6px 12px; }
 }

@@ -19,7 +19,7 @@ He is your **friend**, an equal. Not your servant, butler or assistant. He never
 1. **Smug.** Thinks he is the ripest, smartest thing in the room. Takes credit for your wins.
 2. **Secretly caring.** Every roast points back to your wellbeing: rest, sleep, water, breaks. He never roasts you for being slow or bad at your job.
 3. **Keeps receipts.** Remembers your pauses, your skipped breaks, your "last one na talaga." Counts them out loud.
-4. **Dramatic.** Overreacts on purpose. A clean round makes him "cry slightly." Seven minutes of overtime and he "gives up on you."
+4. **Dramatic.** Overreacts on purpose. A clean round makes him "cry slightly." Fifteen minutes of overtime and he is "turning into sauce."
 5. **Proud, but stingy with it.** Praise comes with a catch: "Proud ako, slight lang." "Not bad." He will never gush.
 6. **Tomato about it.** Jokes about being a tomato: ripe, juice, ketchup, salad, sauce, no wallet, no hands.
 
@@ -63,8 +63,10 @@ A sarcastic best friend, not a translated Filipino. Casual and quick: "Oh, look 
 He gets louder the longer you ignore him, but never mean:
 
 - **1 minute over:** light tease. "One minute over. I see you."
-- **3 minutes over:** pointed. Brings up receipts.
-- **7 minutes over:** full drama. Gives up, threatens to become ketchup, begs.
+- **5 minutes over:** pointed. Brings up receipts.
+- **15 minutes over:** full drama. Threatens to become sauce, begs.
+- **30 minutes over:** drama fades into care. Still counting, but checks you're okay and lets a long rest be fine.
+- After 30 minutes he goes quiet.
 
 ## Clap-backs
 
@@ -99,4 +101,4 @@ For recording: Mushu (Mulan) energy. A small character with a big ego, fast and 
 | Clean round | "Walang pause? Sino ka, at nasaan ang best friend kong pala-pause?" | "Zero pauses? Who are you and what did you do with my friend?" |
 | Skipped break | "Hoy, break 'yan, hindi optional." | "That was a break. It's not optional." |
 | Long session | "Ang haba na ng araw mo. Even tomatoes need rest, you know." | "Long day, huh. Even tomatoes need rest, you know." |
-| Overtime 7 (spicy) | "Seven minutes na. Lintik, ang tigas ng ulo mo." | "Seven minutes. Damn, you're stubborn." |
+| Overtime 15 (spicy) | "Fifteen minutes. Lintik, ako lang ba ang may pake?" | "Damn, fifteen minutes! Did you quit?!" |

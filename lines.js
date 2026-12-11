@@ -264,7 +264,7 @@
         'Ilang beses mo na akong ni-reject. Break lang naman \'to.',
         'Hay naku. Hindi robot ang katawan mo, FYI.',
         'Ayaw mo talagang mag-rest. Sige, bahala ka.',
-        'Skip ulit? Fine, ikaw ang boss. Pero rest naman.',
+        'Skip ulit? Fine, ikaw ang bahala. Pero rest naman.',
         'Ang tigas ng ulo mo. Tomato na ang sumusuko.',
         'Nasaan ang pahinga? Nasaan ang respeto?',
         'One more skip, magtatampo na talaga ako.',
@@ -387,7 +387,7 @@
         'Fifteen minutes na ang lampas. Ako lang ba ang may pake dito?',
         'Seriously, fifteen na. Tama na ang drama, balik na tayo.',
         'Nakakaiyak na. Fifteen minutes, wala pa ring kibo.',
-        'Fifteen minutes of silence. Nasaan ka na, boss?',
+        'Fifteen minutes of silence. Nasaan ka na ba?',
         'Pwede ba? Fifteen na. Nagiging gulay na ako dito.'
       ],
       spicy: [
