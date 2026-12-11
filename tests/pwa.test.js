@@ -46,3 +46,24 @@ test('index.html links the manifest and icons', () => {
   assert.ok(html.includes("content=\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
     "manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'\""), 'CSP');
 });
+
+test('service worker saves every file the page loads', () => {
+  const { FILES } = require('../sw.js');
+  const html = read('index.html');
+  const local = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1])
+    .filter((u) => !/^(https?:|data:|#|mailto:)/.test(u));
+  assert.ok(local.length > 10, 'found the page files');
+  for (const u of local) assert.ok(FILES.includes(u), u + ' is saved for offline');
+  assert.ok(FILES.includes('./'), 'start page');
+  assert.ok(FILES.includes('index.html'));
+  for (const icon of JSON.parse(read('manifest.webmanifest')).icons) {
+    assert.ok(FILES.includes(icon.src), icon.src + ' is saved for offline');
+  }
+});
+
+test('cache name follows the asset version', () => {
+  const { CACHE } = require('../sw.js');
+  const v = read('index.html').match(/\?v=(\d+)"/)[1];
+  assert.equal(CACHE, 'pomodoro-buddy-v' + v);
+  assert.equal(v, '9');
+});

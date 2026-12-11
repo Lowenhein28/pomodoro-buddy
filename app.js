@@ -236,6 +236,12 @@
     doc.addEventListener('visibilitychange', () => {
       if (!doc.hidden) tickAll();
     });
+
+    // Install and offline support. Browsers only allow it on a real web address, not file://.
+    const nav = root.navigator;
+    if (nav && 'serviceWorker' in nav && /^https?:$/.test(root.location.protocol)) {
+      nav.serviceWorker.register('sw.js').catch(() => { /* still works, just not offline */ });
+    }
   }
 
   if (typeof document !== 'undefined') {
