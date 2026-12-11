@@ -154,25 +154,26 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .btn.alt { background: transparent; color: #3A2418; border-color: #D8BFA3; }
 .btn.alt:hover { background: #FBE3C8; border-color: #D8BFA3; }
 
-/* Comeback chips. app.js fills this with buttons. */
+/* Comeback chips, side by side, wrapping. app.js fills this with buttons. */
 .comebacks {
   width: 100%;
-  margin-top: 18px;
+  margin-top: 16px;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
 }
 .comebacks:empty { display: none; }
 .comebacks button {
-  width: 100%;
+  max-width: 100%;
   min-height: 44px;
-  padding: 9px 12px;
+  padding: 9px 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 22px;
   background: #FBE3C8;
   color: #3A2418;
   font-size: 15px;
-  text-align: left;
+  text-align: center;
 }
 .comebacks button:hover { background: #F6D5B0; }
 
@@ -240,8 +241,68 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .mode { font-size: 14px; }
   .btns { gap: 12px; margin-top: 20px; }
   .btn { min-height: 52px; padding: 12px 40px; font-size: 19px; }
-  .comebacks { max-width: 460px; margin-top: 24px; }
+  .comebacks { max-width: 560px; margin-top: 20px; }
   .comebacks button { font-size: 16px; }
   .stats { font-size: 15px; margin-top: 18px; }
   .settings .btn { min-height: 44px; padding: 10px 22px; font-size: 16px; }
+}
+
+/* Short screens: shrink the tomato, clock and gaps so everything fits without scrolling. */
+@media (max-width: 719px) and (max-height: 700px) {
+  .topbar { margin-bottom: 10px; }
+  .tabs { margin-bottom: 10px; }
+  .bubble-wrap { min-height: 60px; margin-bottom: 10px; }
+  .bubble { padding: 8px 14px; font-size: 15px; }
+  .face { width: 92px; height: 92px; }
+  .time { font-size: 48px; margin-top: 2px; }
+  .btns { margin-top: 12px; }
+  .comebacks { margin-top: 12px; }
+  .stats { margin-top: 10px; }
+}
+@media (min-width: 720px) and (max-height: 860px) {
+  .topbar { margin-bottom: 12px; }
+  .tabs { margin-bottom: 10px; }
+  .bubble-wrap { min-height: 64px; margin-bottom: 10px; }
+  .face { width: 140px; height: 140px; }
+  .time { font-size: 72px; margin-top: 4px; }
+  .btns { margin-top: 14px; }
+  .comebacks { margin-top: 14px; }
+  .stats { margin-top: 12px; }
+}
+
+/* Phone held sideways (short and wide): Kamatis on the left, the timer on the right. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .app {
+    max-width: 820px;
+    padding: 4px 20px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "top top"
+      "bubble tabs"
+      "bubble time"
+      "face mode"
+      "face btns"
+      "cb cb"
+      "stats stats";
+    column-gap: 24px;
+    align-items: start;
+    justify-items: center;
+  }
+  .topbar { grid-area: top; margin-bottom: 6px; padding-bottom: 2px; }
+  .tabs { grid-area: tabs; margin-bottom: 0; }
+  .bubble-wrap { grid-area: bubble; align-self: end; min-height: 0; margin-bottom: 10px; }
+  .bubble { padding: 8px 14px; font-size: 16px; }
+  .face { grid-area: face; width: 90px; height: 90px; }
+  .time { grid-area: time; font-size: 60px; margin-top: 6px; }
+  .mode { grid-area: mode; }
+  .btns { grid-area: btns; margin-top: 10px; }
+  .btn { min-height: 44px; padding: 10px 28px; font-size: 17px; }
+  .comebacks { grid-area: cb; margin-top: 8px; max-width: none; }
+  .comebacks button { padding: 8px 12px; font-size: 14px; }
+  .stats { grid-area: stats; margin-top: 6px; }
+}
+@media (max-height: 340px) and (min-width: 560px) {
+  .time { font-size: 48px; margin-top: 0; }
+  .btns { margin-top: 6px; }
 }
