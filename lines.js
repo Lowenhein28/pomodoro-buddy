@@ -130,7 +130,7 @@
     cleanRound: {
       mood: 'proud',
       lines: [
-        'Walang pause? Who are you, and anong ginawa mo sa dati kong amo?',
+        'Walang pause? Sino ka, at nasaan ang best friend kong pala-pause?',
         'Zero pauses! Legit ba \'to, or nagkamali lang ako ng bilang?',
         'Tuloy-tuloy, walang tigil. Ikaw ba talaga \'yan?',
         'Clean round! Naiyak ako slight, don\'t ask why.',
