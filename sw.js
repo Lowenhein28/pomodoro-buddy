@@ -1,20 +1,20 @@
 // Service worker: lets the app install and work offline.
 // Network first, so people online always get the newest files; the saved copy is only for offline.
 // When you bump ?v= in index.html, bump CACHE and FILES here too (tests/pwa.test.js checks).
-const CACHE = 'pomodoro-buddy-v9';
+const CACHE = 'pomodoro-buddy-v10';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'style.css?v=9',
-  'timer.js?v=9',
-  'lang.js?v=9',
-  'lines.js?v=9',
-  'lines-en.js?v=9',
-  'buddy.js?v=9',
-  'face.js?v=9',
-  'sound.js?v=9',
-  'app.js?v=9',
+  'style.css?v=10',
+  'timer.js?v=10',
+  'lang.js?v=10',
+  'lines.js?v=10',
+  'lines-en.js?v=10',
+  'buddy.js?v=10',
+  'face.js?v=10',
+  'sound.js?v=10',
+  'app.js?v=10',
   'icons/favicon.svg',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',

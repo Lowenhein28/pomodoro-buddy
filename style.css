@@ -179,6 +179,19 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 
 .stats { margin: 18px 0 0; font-size: 14px; color: #8F5539; text-align: center; }
 
+/* Studio credit, on the main screen and in Settings. Opens Instagram in a new tab. */
+.credit { margin: 6px 0 0; font-size: 14px; text-align: center; }
+.credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: #8F5539;
+  text-decoration: none;
+}
+.credit a:hover, .credit a:focus-visible { color: #3A2418; text-decoration: underline; }
+.settings .credit { margin-top: 14px; }
+
 .quiet {
   min-height: 44px;
   padding: 8px 14px;
@@ -284,7 +297,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       "face mode"
       "face btns"
       "cb cb"
-      "stats stats";
+      "stats stats"
+      "credit credit";
     column-gap: 24px;
     align-items: start;
     justify-items: center;
@@ -301,6 +315,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .comebacks { grid-area: cb; margin-top: 8px; max-width: none; }
   .comebacks button { padding: 8px 12px; font-size: 14px; }
   .stats { grid-area: stats; margin-top: 6px; }
+  .app > .credit { grid-area: credit; margin-top: 0; }
 }
 /* Tiny sideways phones: tabs share the top row, stats sit under the buttons, the name is
    kept for screen readers only. Frees enough height for two rows of clap-backs. */
@@ -337,4 +352,5 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .stats { margin-top: 4px; font-size: 13px; }
   .comebacks { margin-top: 6px; gap: 4px; }
   .comebacks button { padding: 6px 12px; }
+  .app > .credit { display: none; }
 }

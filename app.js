@@ -22,7 +22,7 @@
     const $ = (id) => doc.getElementById(id);
     const el = {
       bubble: $('bubble'), face: $('face'), time: $('time'), mode: $('mode'),
-      main: $('btn-main'), skip: $('btn-skip'), comebacks: $('comebacks'), stats: $('stats'),
+      main: $('btn-main'), skip: $('btn-skip'), comebacks: $('comebacks'), stats: $('stats'), credit: doc.querySelector('.app > .credit'),
       mute: $('btn-mute'), settings: $('btn-settings'), dialog: $('settings'),
       form: $('settings-form'), spicy: $('set-spicy'), auto: $('set-auto'), lang: $('set-lang'),
       cancel: $('btn-cancel'), reset: $('btn-reset'),
@@ -170,6 +170,15 @@
         ' today · ' + st.dayStreak + ' day streak';
       el.mute.textContent = muted ? 'Unmute' : 'Mute';
       el.mute.setAttribute('aria-pressed', String(muted));
+      fitCredit();
+    }
+
+    // The studio link only shows when it fits, so it never makes the page scroll.
+    // On small screens it steps aside while clap-backs are up. Settings always has it.
+    function fitCredit() {
+      if (!el.credit) return;
+      el.credit.hidden = false;
+      el.credit.hidden = doc.documentElement.scrollHeight > root.innerHeight;
     }
 
     el.main.addEventListener('click', () => {
@@ -233,6 +242,7 @@
     render();
 
     root.setInterval(() => tickAll(), 250);
+    root.addEventListener('resize', fitCredit);
     doc.addEventListener('visibilitychange', () => {
       if (!doc.hidden) tickAll();
     });
