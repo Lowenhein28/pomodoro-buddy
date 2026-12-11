@@ -48,11 +48,13 @@ test('focus overtime fires marks with phase focus', () => {
   t = 25 * MIN; timer.tick();
   t = 26 * MIN;
   assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 1 }]);
-  t = 28 * MIN;
-  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 3 }]);
-  t = 32 * MIN;
-  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 7 }]);
-  t = 60 * MIN;
+  t = 30 * MIN;
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 5 }]);
+  t = 40 * MIN;
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 15 }]);
+  t = 55 * MIN;
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 30 }]);
+  t = 120 * MIN;
   assert.deepEqual(timer.tick(), []);
 });
 
@@ -126,7 +128,7 @@ test('tick when break reaches 0 goes to overtime', () => {
   assert.equal(s.overtimeMs, 0);
 });
 
-test('break overtime marks fire once each at 1, 3 and 7 minutes', () => {
+test('break overtime marks fire once each at 1, 5, 15 and 30 minutes, then stop', () => {
   const timer = createTimer({ now });
   toBreak(timer);
   t = 30 * MIN; timer.tick();
@@ -135,15 +137,19 @@ test('break overtime marks fire once each at 1, 3 and 7 minutes', () => {
   t = 31 * MIN;
   assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'short', minutes: 1 }]);
   assert.deepEqual(timer.tick(), []);
-  t = 33 * MIN;
-  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'short', minutes: 3 }]);
-  t = 36 * MIN;
+  t = 34 * MIN;
   assert.deepEqual(timer.tick(), []);
-  t = 37 * MIN;
-  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'short', minutes: 7 }]);
+  t = 35 * MIN;
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'short', minutes: 5 }]);
+  t = 44 * MIN;
+  assert.deepEqual(timer.tick(), []);
+  t = 45 * MIN;
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'short', minutes: 15 }]);
   t = 60 * MIN;
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'short', minutes: 30 }]);
+  t = 200 * MIN;
   assert.deepEqual(timer.tick(), []);
-  assert.equal(timer.getState().overtimeMs, 30 * MIN);
+  assert.equal(timer.getState().overtimeMs, 170 * MIN);
 });
 
 test('start or skip from break overtime begins the next focus', () => {
@@ -327,10 +333,10 @@ test('clampDurations handles junk', () => {
 test('waking up long after the round ended', () => {
   const timer = createTimer({ now });
   timer.start();
-  t = 35 * MIN;                                      // focus + 10 min over
+  t = 45 * MIN;                                      // focus + 20 min over
   assert.deepEqual(timer.tick(), [{ type: 'focusDone', round: 1, pauses: 0 }]);
-  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 7 }]);
-  assert.equal(timer.getState().overtimeMs, 10 * MIN);
+  assert.deepEqual(timer.tick(), [{ type: 'overtime', phase: 'focus', minutes: 15 }]);
+  assert.equal(timer.getState().overtimeMs, 20 * MIN);
   assert.deepEqual(timer.tick(), []);
 });
 

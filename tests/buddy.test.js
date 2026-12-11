@@ -19,11 +19,13 @@ const fake = {
   breakSkippedAgain: mk('annoyed', ['skipagain'], CB),
   focusSkipped: mk('smug', ['fskip'], CB),
   overtime1: mk('smug', ['ot1'], CB),
-  overtime3: mk('annoyed', ['ot3'], CB),
-  overtime7: mk('annoyed', ['ot7'], CB),
+  overtime5: mk('annoyed', ['ot5'], CB),
+  overtime15: mk('annoyed', ['ot15'], CB),
+  overtime30: mk('shocked', ['ot30'], CB),
   overwork1: mk('smug', ['ow1'], CB),
-  overwork3: mk('annoyed', ['ow3'], CB),
-  overwork7: mk('annoyed', ['ow7'], CB),
+  overwork5: mk('annoyed', ['ow5'], CB),
+  overwork15: mk('annoyed', ['ow15'], CB),
+  overwork30: mk('shocked', ['ow30'], CB),
 };
 
 let clock;
@@ -169,8 +171,11 @@ test('focusSkipped speaks and changes no stats', () => {
 test('overtime picks the line by minutes', () => {
   const b = make();
   assert.equal(b.react({ type: 'overtime', minutes: 1 }).text, 'ot1');
-  assert.equal(b.react({ type: 'overtime', minutes: 3 }).text, 'ot3');
-  assert.equal(b.react({ type: 'overtime', minutes: 7 }).text, 'ot7');
+  assert.equal(b.react({ type: 'overtime', minutes: 5 }).text, 'ot5');
+  assert.equal(b.react({ type: 'overtime', minutes: 15 }).text, 'ot15');
+  assert.equal(b.react({ type: 'overtime', minutes: 30 }).text, 'ot30');
+  assert.equal(b.react({ type: 'overtime', minutes: 3 }), null);
+  assert.equal(b.react({ type: 'overtime', minutes: 7 }), null);
 });
 
 test('unknown events return null', () => {
@@ -258,7 +263,7 @@ test('createBuddy tolerates junk stats', () => {
 });
 
 test('normalizeStats handles junk', () => {
-  const clean = { day: null, roundsToday: 0, cleanStreakToday: 0, dayStreak: 0, lastRoundDay: null, skipsInRow: 0, openerDay: null, lateDay: null };
+  const clean = { day: null, roundsToday: 0, cleanStreakToday: 0, dayStreak: 0, lastRoundDay: null, skipsInRow: 0, openerDay: null, lateDay: null, promisesToday: 0 };
   for (const junk of [null, undefined, 'x', 42, [], { roundsToday: -5, dayStreak: 'lots', day: 7 }])
     assert.deepEqual(normalizeStats(junk), clean);
 });
@@ -266,7 +271,7 @@ test('normalizeStats handles junk', () => {
 test('normalizeStats keeps good values, floors decimals, rejects bad days', () => {
   const s = normalizeStats({ day: '2026-12-07', roundsToday: 2.7, cleanStreakToday: 1, dayStreak: 3,
     lastRoundDay: 'not-a-day', skipsInRow: NaN });
-  assert.deepEqual(s, { day: '2026-12-07', roundsToday: 2, cleanStreakToday: 1, dayStreak: 3, lastRoundDay: null, skipsInRow: 0, openerDay: null, lateDay: null });
+  assert.deepEqual(s, { day: '2026-12-07', roundsToday: 2, cleanStreakToday: 1, dayStreak: 3, lastRoundDay: null, skipsInRow: 0, openerDay: null, lateDay: null, promisesToday: 0 });
   assert.equal(normalizeStats({ roundsToday: Infinity }).roundsToday, 0);
 });
 
@@ -360,10 +365,11 @@ test('spicy can be switched while running', () => {
 test('overtime past the end of focus uses the overwork lines', () => {
   const b = make();
   assert.equal(b.react({ type: 'overtime', phase: 'focus', minutes: 1 }).text, 'ow1');
-  assert.equal(b.react({ type: 'overtime', phase: 'focus', minutes: 3 }).text, 'ow3');
-  assert.equal(b.react({ type: 'overtime', phase: 'focus', minutes: 7 }).text, 'ow7');
+  assert.equal(b.react({ type: 'overtime', phase: 'focus', minutes: 5 }).text, 'ow5');
+  assert.equal(b.react({ type: 'overtime', phase: 'focus', minutes: 15 }).text, 'ow15');
+  assert.equal(b.react({ type: 'overtime', phase: 'focus', minutes: 30 }).text, 'ow30');
   assert.equal(b.react({ type: 'overtime', phase: 'short', minutes: 1 }).text, 'ot1');
-  assert.equal(b.react({ type: 'overtime', phase: 'long', minutes: 3 }).text, 'ot3');
+  assert.equal(b.react({ type: 'overtime', phase: 'long', minutes: 5 }).text, 'ot5');
 });
 
 test('a long break that was not earned gets no praise', () => {
@@ -395,4 +401,56 @@ test('picked comebacks are copies', () => {
   const r = make(undefined, lines).react({ type: 'focusSkipped', round: 1 });
   r.comebacks[0].label = 'changed';
   assert.equal(pool[0].label, 'a');
+});
+
+test('no line comes back within the next 3 lines of the same situation', () => {
+  const lines = { ...fake, focusSkipped: mk('smug', ['a', 'b', 'c', 'd', 'e']) };
+  for (const random of [() => 0, () => 0.999, Math.random]) {
+    const b = make(undefined, lines, { random });
+    const seen = [];
+    for (let i = 0; i < 200; i++) {
+      const text = b.react({ type: 'focusSkipped', round: 1 }).text;
+      assert.ok(!seen.slice(-3).includes(text), 'repeated ' + text + ' after ' + seen.slice(-3));
+      seen.push(text);
+    }
+  }
+});
+
+test('a small pool still never repeats the line just said', () => {
+  const lines = { ...fake, focusSkipped: mk('smug', ['a', 'b', 'c']) };
+  const b = make(undefined, lines, { random: () => 0 });
+  let prev = null;
+  for (let i = 0; i < 30; i++) {
+    const text = b.react({ type: 'focusSkipped', round: 1 }).text;
+    assert.notEqual(text, prev);
+    prev = text;
+  }
+});
+
+test('a finished round with pauses fills {n} with the pause count', () => {
+  const lines = { ...fake, focusDone: mk('proud', ['{n} pauses']) };
+  assert.equal(make(undefined, lines).react({ type: 'focusDone', round: 1, pauses: 2 }).text, '2 pauses');
+});
+
+test('clapBack returns the reply and mood of a normal clap-back', () => {
+  const b = make();
+  assert.deepEqual(b.clapBack({ label: 'x', reply: 'plain', mood: 'smug' }), { text: 'plain', mood: 'smug' });
+  assert.equal(b.getStats().promisesToday, 0);
+});
+
+test('clapBack counts "last na" promises for the day and fills {n}', () => {
+  const b = make();
+  const p = { label: 'Last na', reply: 'last {n}', mood: 'smug', promise: true };
+  assert.equal(b.clapBack(p).text, 'last 1');
+  assert.equal(b.clapBack(p).text, 'last 2');
+  assert.equal(b.getStats().promisesToday, 2);
+  clock = at(2026, 12, 8);
+  assert.equal(b.clapBack(p).text, 'last 1');
+});
+
+test('promise count survives a reload, and is reset when the saved day is old', () => {
+  assert.equal(make({ day: '2026-12-07', promisesToday: 4 }).getStats().promisesToday, 4);
+  const p = { label: 'Last na', reply: 'last {n}', mood: 'smug', promise: true };
+  assert.equal(make({ day: '2026-12-07', promisesToday: 4 }).clapBack(p).text, 'last 5');
+  assert.equal(make({ day: '2026-12-01', promisesToday: 4 }).clapBack(p).text, 'last 1');
 });

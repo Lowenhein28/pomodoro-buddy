@@ -67,9 +67,11 @@
         b.type = 'button';
         b.textContent = c.label;
         b.addEventListener('click', () => {
-          el.bubble.textContent = c.reply;
-          PB.renderFace(el.face, c.mood);
+          const r = buddy.clapBack(c);
+          el.bubble.textContent = r.text;
+          PB.renderFace(el.face, r.mood);
           clearComebacks();
+          save();
           el.main.focus();
         });
         el.comebacks.appendChild(b);
@@ -109,7 +111,7 @@
       if (s.status === 'running') {
         delay = s.remainingMs;
       } else if (s.status === 'overtime') {
-        const mark = [1, 3, 7].find((m) => m * 60000 > s.overtimeMs);
+        const mark = PB.OVERTIME_MARKS.find((m) => m * 60000 > s.overtimeMs);
         if (mark) delay = mark * 60000 - s.overtimeMs;
       }
       if (delay !== null) wake = root.setTimeout(tickAll, delay + 30);

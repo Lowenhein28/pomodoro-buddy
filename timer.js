@@ -1,6 +1,6 @@
 (function (root) {
   const MIN = 60000;
-  const OVERTIME_MARKS = [1, 3, 7];
+  const OVERTIME_MARKS = [1, 5, 15, 30]; // minutes past the end; quiet after the last one
   const PHASES = ['focus', 'short', 'long'];
   const DEFAULT_DURATIONS = { focusMin: 25, shortMin: 5, longMin: 15, roundsBeforeLong: 4 };
   const LIMITS = {
@@ -190,7 +190,7 @@
     return { getState, start, pause, resume, skip, select, tick, setDurations };
   }
 
-  const api = { DEFAULT_DURATIONS, clampDurations, createTimer };
+  const api = { DEFAULT_DURATIONS, OVERTIME_MARKS, clampDurations, createTimer };
   root.PB = Object.assign(root.PB || {}, api);
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

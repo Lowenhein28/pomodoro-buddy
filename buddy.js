@@ -4,6 +4,8 @@
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const DAY_MS = 86400000;
   const COMEBACKS_SHOWN = 3;
+  const NO_REPEAT = 3; // a line stays out of its situation's pool for this many turns
+  const MARKS = [1, 5, 15, 30]; // overtime minutes that have their own lines
 
   function count(v) {
     return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
@@ -25,6 +27,7 @@
       skipsInRow: count(r.skipsInRow),
       openerDay: dayOrNull(r.openerDay),
       lateDay: dayOrNull(r.lateDay),
+      promisesToday: count(r.promisesToday),
     };
   }
 
@@ -52,18 +55,22 @@
     // A function, so the setting can be switched while the page is open.
     const spicy = typeof o.spicy === 'function' ? o.spicy : () => false;
     const stats = normalizeStats(o.stats);
-    let lastText = null;
+    const recent = {}; // situation -> lines said lately, newest last
     let lastType = null;
 
     function speak(situation, n) {
       const entry = lines[situation];
       if (!entry || !entry.lines || !entry.lines.length) return null;
       const all = spicy() && entry.spicy ? entry.lines.concat(entry.spicy) : entry.lines;
-      let pool = all.filter((l) => l !== lastText);
+      const said = recent[situation] || (recent[situation] = []);
+      // Skip the last few lines, but always leave at least one to pick from.
+      const avoid = said.slice(-Math.min(NO_REPEAT, all.length - 1));
+      let pool = all.filter((l) => !avoid.includes(l));
       if (!pool.length) pool = all;
       const i = Math.min(Math.floor(random() * pool.length), pool.length - 1);
       const text = pool[i].replace(/\{n\}/g, String(n));
-      lastText = pool[i];
+      said.push(pool[i]);
+      if (said.length > NO_REPEAT) said.shift();
       return { text, mood: entry.mood, comebacks: pickComebacks(entry.comebacks || []) };
     }
 
@@ -77,6 +84,24 @@
       return a.slice(0, COMEBACKS_SHOWN);
     }
 
+    // Daily counters start over on a new day.
+    function rollDay(today) {
+      if (stats.day === today) return;
+      stats.roundsToday = 0;
+      stats.cleanStreakToday = 0;
+      stats.skipsInRow = 0;
+      stats.promisesToday = 0;
+      stats.day = today;
+    }
+
+    // The user tapped a clap-back. "Last na" promises are counted for the day and fill {n}.
+    function clapBack(c) {
+      if (!c.promise) return { text: c.reply, mood: c.mood };
+      rollDay(dayString(now()));
+      stats.promisesToday++;
+      return { text: c.reply.replace(/\{n\}/g, String(stats.promisesToday)), mood: c.mood };
+    }
+
     function react(event) {
       if (!event || typeof event !== 'object') return null;
       const date = now();
@@ -85,12 +110,7 @@
       const night = dayString(new Date(date.getTime() - 5 * 3600000));
       const prev = lastType;
       lastType = event.type;
-      if (stats.day !== today) {
-        stats.roundsToday = 0;
-        stats.cleanStreakToday = 0;
-        stats.skipsInRow = 0;
-        stats.day = today;
-      }
+      rollDay(today);
 
       switch (event.type) {
         case 'focusStart': {
@@ -129,7 +149,7 @@
           if (stats.roundsToday === 1 && stats.dayStreak >= 2) return speak('dayStreak', stats.dayStreak);
           if (stats.cleanStreakToday >= 3) return speak('streak', stats.cleanStreakToday);
           if (event.pauses === 0) return speak('cleanRound', 0);
-          return speak('focusDone', 0);
+          return speak('focusDone', event.pauses);
         }
         case 'breakStart':
           // Praise only a long break that follows a finished round.
@@ -146,7 +166,7 @@
           return speak('focusSkipped', 0);
         case 'overtime':
           // Past the end of focus = still working (overwork). Past the end of a break = overtime.
-          if (event.minutes === 1 || event.minutes === 3 || event.minutes === 7) {
+          if (MARKS.includes(event.minutes)) {
             return speak((event.phase === 'focus' ? 'overwork' : 'overtime') + event.minutes, event.minutes);
           }
           return null;
@@ -155,7 +175,7 @@
       }
     }
 
-    return { react, getStats: () => ({ ...stats }) };
+    return { react, clapBack, getStats: () => ({ ...stats }) };
   }
 
   const api = { normalizeStats, createBuddy };
