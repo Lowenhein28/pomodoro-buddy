@@ -15,8 +15,8 @@ function pngSize(file) {
 
 test('manifest has what installing needs', () => {
   const m = JSON.parse(read('manifest.webmanifest'));
-  assert.equal(m.name, 'Pomodoro Buddy');
-  assert.equal(m.short_name, 'Pomodoro');
+  assert.equal(m.name, 'Kamatis Pomodoro');
+  assert.equal(m.short_name, 'Kamatis');
   assert.equal(m.start_url, './');
   assert.equal(m.scope, './');
   assert.equal(m.display, 'standalone');
@@ -41,7 +41,7 @@ test('index.html links the manifest and icons', () => {
   assert.match(html, /<link rel="apple-touch-icon" href="icons\/apple-touch-icon.png">/);
   assert.match(html, /<link rel="icon" href="icons\/favicon.svg" type="image\/svg\+xml">/);
   assert.match(html, /<meta name="theme-color" content="#D9482F">/);
-  assert.match(html, /<meta name="apple-mobile-web-app-title" content="Pomodoro">/);
+  assert.match(html, /<meta name="apple-mobile-web-app-title" content="Kamatis">/);
   assert.deepEqual(pngSize('icons/apple-touch-icon.png'), [180, 180]);
   assert.ok(html.includes("content=\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
     "manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'\""), 'CSP');
@@ -65,7 +65,7 @@ test('cache name follows the asset version', () => {
   const { CACHE } = require('../sw.js');
   const v = read('index.html').match(/\?v=(\d+)"/)[1];
   assert.equal(CACHE, 'pomodoro-buddy-v' + v);
-  assert.equal(v, '11');
+  assert.equal(v, '12');
 });
 
 test('studio link is on the main screen and in Settings, opening safely in a new tab', () => {

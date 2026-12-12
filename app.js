@@ -157,7 +157,7 @@
       el.mode.textContent = (over ? (isBreak ? 'Break is over' : 'Focus is over · take a break')
         : s.phase === 'focus' ? 'Focus · round ' + s.round
         : s.phase === 'short' ? 'Short break' : 'Long break') + (paused ? ' · Paused' : '');
-      doc.title = over ? text + (isBreak ? ' · Break over' : ' · Focus over') : s.status === 'idle' ? 'Pomodoro Buddy'
+      doc.title = over ? text + (isBreak ? ' · Break over' : ' · Focus over') : s.status === 'idle' ? 'Kamatis Pomodoro'
         : paused ? text + ' · Paused'
         : text + ' · ' + (isBreak ? 'Break' : 'Focus');
       el.main.textContent = { idle: 'Start', running: 'Pause', paused: 'Resume',

@@ -1,6 +1,6 @@
 {
-  "name": "Pomodoro Buddy",
-  "short_name": "Pomodoro",
+  "name": "Kamatis Pomodoro",
+  "short_name": "Kamatis",
   "description": "A Pomodoro timer with Kamatis, a smug tomato friend who roasts your break habits.",
   "start_url": "./",
   "scope": "./",
