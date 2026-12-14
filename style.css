@@ -179,7 +179,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 
 .stats { margin: 18px 0 0; font-size: 14px; color: #8F5539; text-align: center; }
 
-/* Studio credit, on the main screen and in Settings. Opens Instagram in a new tab. */
+/* Studio credit, on the main screen and in Settings. Opens Instagram or Facebook in a new tab. */
 .credit { margin: 6px 0 0; font-size: 14px; text-align: center; }
 .credit a {
   display: inline-flex;
