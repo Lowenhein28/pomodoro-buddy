@@ -265,14 +265,18 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .settings .btn { min-height: 44px; padding: 10px 22px; font-size: 16px; }
 }
 
-/* Short screens: shrink the tomato, clock and gaps so everything fits without scrolling. */
-@media (max-width: 719px) and (max-height: 700px) {
+/* Short screens: smaller gaps so everything fits without scrolling. The tomato and clock start
+   small at 640px tall and grow with the screen height up to their normal size at about 800px.
+   svh is the visible height with the browser bar showing. Browsers without it keep the small size. */
+@media (max-width: 719px) and (max-height: 820px) {
   .topbar { margin-bottom: 10px; }
   .tabs { margin-bottom: 10px; }
   .bubble-wrap { min-height: 60px; margin-bottom: 10px; }
   .bubble { padding: 8px 14px; font-size: 15px; }
   .face { width: 92px; height: 92px; }
+  .face { width: clamp(92px, calc(92px + (100svh - 640px) * 0.45), 160px); height: clamp(92px, calc(92px + (100svh - 640px) * 0.45), 160px); }
   .time { font-size: 48px; margin-top: 2px; }
+  .time { font-size: clamp(48px, calc(48px + (100svh - 640px) * 0.1), 64px); }
   .btns { margin-top: 12px; }
   .comebacks { margin-top: 12px; }
   .stats { margin-top: 10px; }
