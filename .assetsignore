@@ -1,6 +1,7 @@
 # Files Wrangler must not publish (the app needs none of these).
 .git
 .gitignore
+.gitattributes
 .assetsignore
 .superpowers
 .wrangler
