@@ -65,13 +65,17 @@ test('cache name follows the asset version', () => {
   const { CACHE } = require('../sw.js');
   const v = read('index.html').match(/\?v=(\d+)"/)[1];
   assert.equal(CACHE, 'pomodoro-buddy-v' + v);
-  assert.equal(v, '12');
+  assert.equal(v, '13');
 });
 
 test('studio links are on the main screen and in Settings, opening safely in a new tab', () => {
   const html = read('index.html');
-  const link = '<a href="https://www.instagram.com/biglaan.labs/" target="_blank" rel="noopener">Made by Biglaan Labs</a> · <a href="https://www.facebook.com/profile.php?id=61597657013044" target="_blank" rel="noopener">Facebook</a>';
-  assert.equal(html.split(link).length - 1, 2);
+  const site = '<a href="https://biglaanlabs.com" target="_blank" rel="noopener">Made by Biglaan Labs</a>';
+  const ig = '<a class="social" href="https://www.instagram.com/biglaan.labs/" target="_blank" rel="noopener" aria-label="Biglaan Labs on Instagram">';
+  const fb = '<a class="social" href="https://www.facebook.com/profile.php?id=61597657013044" target="_blank" rel="noopener" aria-label="Biglaan Labs on Facebook">';
+  for (const a of [site, ig, fb]) assert.equal(html.split(a).length - 1, 2, a);
+  const link = site + ig;
+  assert.equal(html.split(link).length - 1, 2, 'icons sit right after the studio link');
   assert.ok(html.indexOf(link) > html.indexOf('id="stats"'), 'main screen link sits under the stats');
   assert.ok(html.lastIndexOf(link) > html.indexOf('id="settings"'), 'second link is in Settings');
 });

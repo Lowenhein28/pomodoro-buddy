@@ -179,17 +179,22 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 
 .stats { margin: 18px 0 0; font-size: 14px; color: #8F5539; text-align: center; }
 
-/* Studio credit, on the main screen and in Settings. Opens Instagram or Facebook in a new tab. */
+/* Studio credit, on the main screen and in Settings. Opens the Biglaan Labs site, Instagram or Facebook in a new tab. */
 .credit { margin: 6px 0 0; font-size: 14px; text-align: center; }
 .credit a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: 0 8px;
+  vertical-align: middle;
   color: #8F5539;
   text-decoration: none;
 }
 .credit a:hover, .credit a:focus-visible { color: #3A2418; text-decoration: underline; }
+/* Instagram and Facebook icons: square 44px tap area, icon takes the text colour. */
+.credit a.social { justify-content: center; min-width: 44px; padding: 0; }
+.credit a.social:hover, .credit a.social:focus-visible { text-decoration: none; }
+.credit svg { display: block; }
 .settings .credit { margin-top: 14px; }
 
 .quiet {
