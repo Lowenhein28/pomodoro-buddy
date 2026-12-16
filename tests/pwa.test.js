@@ -43,7 +43,7 @@ test('index.html links the manifest and icons', () => {
   assert.match(html, /<meta name="theme-color" content="#D9482F">/);
   assert.match(html, /<meta name="apple-mobile-web-app-title" content="Kamatis">/);
   assert.deepEqual(pngSize('icons/apple-touch-icon.png'), [180, 180]);
-  assert.ok(html.includes("content=\"default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; style-src 'self'; img-src 'self' data:; " +
+  assert.ok(html.includes("content=\"default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self'; img-src 'self' data:; " +
     "manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'\""), 'CSP');
 });
 
