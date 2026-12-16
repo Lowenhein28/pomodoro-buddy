@@ -1,6 +1,7 @@
 // Service worker: lets the app install and work offline.
 // Network first, so people online always get the newest files; the saved copy is only for offline.
 // When you bump ?v= in index.html, bump CACHE and FILES here too (tests/pwa.test.js checks).
+// Offline fallback for pages is ./ not index.html: Cloudflare answers index.html with a redirect, and browsers refuse a saved redirect for a page.
 const CACHE = 'pomodoro-buddy-v13';
 const FILES = [
   './',
@@ -53,7 +54,7 @@ if (typeof self !== 'undefined' && self.addEventListener) {
           return res;
         })
         .catch(() => caches.match(req).then((hit) =>
-          hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
+          hit || (req.mode === 'navigate' ? caches.match('./') : Response.error())))
     );
   });
 }

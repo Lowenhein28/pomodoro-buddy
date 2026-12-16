@@ -1,0 +1,10 @@
+# Files Wrangler must not publish (the app needs none of these).
+.git
+.gitignore
+.assetsignore
+.superpowers
+.wrangler
+wrangler.jsonc
+docs
+tests
+*.md

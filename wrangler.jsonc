@@ -1,0 +1,13 @@
+{
+  // Kamatis on Cloudflare: static files only, no Worker code.
+  // Deploy: npx wrangler deploy (live at https://kamatis.biglaanlabs.com).
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "kamatis",
+  "compatibility_date": "2026-12-14",
+  "routes": [
+    { "pattern": "kamatis.biglaanlabs.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "."
+  }
+}
