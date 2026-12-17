@@ -11,6 +11,7 @@ function fakePlugin(over) {
     calls: [],
     schedule(o) { p.calls.push(['schedule', o]); return Promise.resolve(); },
     cancel(o) { p.calls.push(['cancel', o]); return Promise.resolve(); },
+    getPending() { p.calls.push(['getPending']); return Promise.resolve({ notifications: p.pending || [] }); },
     createChannel(o) { p.calls.push(['createChannel', o]); return Promise.resolve(); },
     checkPermissions() { p.calls.push(['checkPermissions']); return Promise.resolve({ display: 'granted' }); },
     requestPermissions() { p.calls.push(['requestPermissions']); return Promise.resolve({ display: 'granted' }); },
@@ -26,12 +27,12 @@ test('no alerts unless running', () => {
 
 test('focus running, auto off: one alert at the end', () => {
   assert.deepEqual(planAlerts({ state: running(), now: 1000, durations: D, auto: false, lang: 'en' }),
-    [{ id: 1, at: 61000, title: 'Kamatis', body: 'Focus done. Take your break!' }]);
+    [{ id: 1, at: 61000, title: 'Kamatis', body: 'Focus done. Take your break!', kind: 'focus' }]);
 });
 
 test('auto on: second alert after the short break', () => {
   const a = planAlerts({ state: running(), now: 0, durations: D, auto: true, lang: 'en' });
-  assert.deepEqual(a[1], { id: 2, at: 60000 + 5 * 60000, title: 'Kamatis', body: "Break's over. Back to it." });
+  assert.deepEqual(a[1], { id: 2, at: 60000 + 5 * 60000, title: 'Kamatis', body: "Break's over. Back to it.", kind: 'break' });
 });
 
 test('auto on, round 4 focus: next break is the long one', () => {
@@ -79,7 +80,7 @@ test('localNotificationsPlugin finds the plugin or returns null', () => {
   assert.equal(localNotificationsPlugin({ Capacitor: { isNativePlatform: () => true } }), null);
 });
 
-const A = [{ id: 1, at: 5000, title: 'Kamatis', body: 'x' }];
+const A = [{ id: 1, at: 5000, title: 'Kamatis', body: 'x', kind: 'focus' }];
 
 test('same plan twice schedules once', async () => {
   const p = fakePlugin();
@@ -88,27 +89,50 @@ test('same plan twice schedules once', async () => {
   n.sync(A, { muted: false });
   await flush();
   assert.equal(names(p).filter((x) => x === 'schedule').length, 1);
-  assert.equal(names(p).filter((x) => x === 'cancel').length, 1);
-  assert.deepEqual(p.calls.find((c) => c[0] === 'cancel')[1], { notifications: [{ id: 1 }, { id: 2 }] });
+  assert.equal(names(p).filter((x) => x === 'getPending').length, 1);
 });
 
-test('first sync with no alerts still cancels', async () => {
+test('first sync with no alerts cancels what an earlier run left waiting', async () => {
   const p = fakePlugin();
+  p.pending = [{ id: 77 }, { id: 78 }];
   const n = createNotifier({ plugin: p });
   n.sync([], { muted: false });
   await flush();
-  assert.equal(names(p).filter((x) => x === 'cancel').length, 1);
+  assert.deepEqual(p.calls.find((c) => c[0] === 'cancel')[1], { notifications: [{ id: 77 }, { id: 78 }] });
   assert.equal(names(p).filter((x) => x === 'schedule').length, 0);
 });
 
-test('plan going back to empty cancels once', async () => {
+test('nothing waiting means nothing to cancel, so a notification already showing is left alone', async () => {
+  const p = fakePlugin();
+  const n = createNotifier({ plugin: p });
+  n.sync([], { muted: false });
+  await flush();
+  assert.equal(names(p).filter((x) => x === 'cancel').length, 0);
+});
+
+test('every scheduled alert gets its own new id, never one that may already be showing', async () => {
+  const p = fakePlugin();
+  const n = createNotifier({ plugin: p });
+  n.sync([{ id: 1, at: 5000, title: 'Kamatis', body: 'a', kind: 'focus' }, { id: 2, at: 9000, title: 'Kamatis', body: 'b', kind: 'break' }], { muted: false });
+  n.sync([{ id: 1, at: 20000, title: 'Kamatis', body: 'a', kind: 'focus' }], { muted: false });
+  await flush();
+  const ids = p.calls.filter((c) => c[0] === 'schedule').flatMap((c) => c[1].notifications.map((x) => x.id));
+  assert.equal(ids.length, 3);
+  assert.equal(new Set(ids).size, 3);
+  for (const id of ids) assert.ok(Number.isInteger(id) && id > 0 && id < 2147483647, String(id));
+});
+
+test('plan going back to empty cancels only what is waiting, once', async () => {
   const p = fakePlugin();
   const n = createNotifier({ plugin: p });
   n.sync(A, { muted: false });
+  await flush();
+  p.pending = [{ id: 5 }];
   n.sync([], { muted: false });
   n.sync([], { muted: false });
   await flush();
-  assert.equal(names(p).filter((x) => x === 'cancel').length, 2);
+  assert.equal(names(p).filter((x) => x === 'cancel').length, 1);
+  assert.deepEqual(p.calls.find((c) => c[0] === 'cancel')[1], { notifications: [{ id: 5 }] });
 });
 
 test('mute switches channel and reschedules', async () => {
@@ -119,7 +143,7 @@ test('mute switches channel and reschedules', async () => {
   await flush();
   const s = p.calls.filter((c) => c[0] === 'schedule');
   assert.equal(s.length, 2);
-  assert.equal(s[0][1].notifications[0].channelId, 'kamatis-alerts');
+  assert.equal(s[0][1].notifications[0].channelId, 'kamatis-focus-done');
   assert.equal(s[1][1].notifications[0].channelId, 'kamatis-quiet');
 });
 
@@ -130,19 +154,19 @@ test('schedule payload', async () => {
   await flush();
   const firstSchedule = names(p).indexOf('schedule');
   const channels = p.calls.filter((c) => c[0] === 'createChannel').map((c) => c[1].id).sort();
-  assert.deepEqual(channels, ['kamatis-alerts', 'kamatis-quiet']);
+  assert.deepEqual(channels, ['kamatis-break-done', 'kamatis-focus-done', 'kamatis-quiet']);
   assert.ok(names(p).lastIndexOf('createChannel') < firstSchedule, 'channels first');
   const note = p.calls[firstSchedule][1].notifications[0];
   assert.ok(note.schedule.at instanceof Date);
   assert.equal(note.schedule.at.getTime(), 5000);
   assert.equal(note.schedule.allowWhileIdle, true);
-  assert.equal(note.id, 1);
+  assert.ok(Number.isInteger(note.id) && note.id > 0);
   assert.equal(note.title, 'Kamatis');
   assert.equal(note.body, 'x');
   // channels are made only once
   n.sync([{ id: 1, at: 9000, title: 'Kamatis', body: 'y' }], { muted: false });
   await flush();
-  assert.equal(names(p).filter((x) => x === 'createChannel').length, 2);
+  assert.equal(names(p).filter((x) => x === 'createChannel').length, 3);
 });
 
 test('notifier survives a missing or failing plugin', async () => {
@@ -151,13 +175,13 @@ test('notifier survives a missing or failing plugin', async () => {
   assert.equal(await n0.askOnce(), false);
 
   const boom = {};
-  for (const m of ['schedule', 'cancel', 'createChannel', 'checkPermissions', 'requestPermissions']) boom[m] = () => Promise.reject(new Error('no'));
+  for (const m of ['schedule', 'cancel', 'getPending', 'createChannel', 'checkPermissions', 'requestPermissions']) boom[m] = () => Promise.reject(new Error('no'));
   const n1 = createNotifier({ plugin: boom });
   n1.sync(A, { muted: false });
   assert.equal(await n1.askOnce(), false);
 
   const thrower = {};
-  for (const m of ['schedule', 'cancel', 'createChannel', 'checkPermissions', 'requestPermissions']) thrower[m] = () => { throw new Error('no'); };
+  for (const m of ['schedule', 'cancel', 'getPending', 'createChannel', 'checkPermissions', 'requestPermissions']) thrower[m] = () => { throw new Error('no'); };
   const n2 = createNotifier({ plugin: thrower });
   n2.sync(A, { muted: false });
   assert.equal(await n2.askOnce(), false);
@@ -180,4 +204,43 @@ test('askOnce asks only once', async () => {
 
   const p3 = fakePlugin();
   assert.equal(await createNotifier({ plugin: p3, asked: true }).askOnce(), true);
+});
+
+test('an end time that drifts by a few milliseconds does not reschedule', async () => {
+  const p = fakePlugin();
+  const n = createNotifier({ plugin: p });
+  n.sync([{ id: 1, at: 5000, title: 'Kamatis', body: 'x' }], { muted: false });
+  n.sync([{ id: 1, at: 5003, title: 'Kamatis', body: 'x' }], { muted: false });
+  n.sync([{ id: 1, at: 4998, title: 'Kamatis', body: 'x' }], { muted: false });
+  await flush();
+  assert.equal(names(p).filter((x) => x === 'schedule').length, 1);
+  assert.equal(names(p).filter((x) => x === 'getPending').length, 1);
+  // a real change (two seconds later) still reschedules
+  n.sync([{ id: 1, at: 7000, title: 'Kamatis', body: 'x' }], { muted: false });
+  await flush();
+  assert.equal(names(p).filter((x) => x === 'schedule').length, 2);
+});
+
+test('each kind of alert uses its own sound channel', async () => {
+  const p = fakePlugin();
+  const n = createNotifier({ plugin: p });
+  n.sync([
+    { id: 1, at: 5000, title: 'Kamatis', body: 'a', kind: 'focus' },
+    { id: 2, at: 9000, title: 'Kamatis', body: 'b', kind: 'break' },
+  ], { muted: false });
+  await flush();
+  const notes = p.calls.find((c) => c[0] === 'schedule')[1].notifications;
+  assert.deepEqual(notes.map((x) => x.channelId), ['kamatis-focus-done', 'kamatis-break-done']);
+  const q = fakePlugin();
+  const m = createNotifier({ plugin: q });
+  m.sync([{ id: 1, at: 5000, title: 'Kamatis', body: 'a', kind: 'focus' }], { muted: true });
+  await flush();
+  assert.equal(q.calls.find((c) => c[0] === 'schedule')[1].notifications[0].channelId, 'kamatis-quiet');
+});
+
+test('the sound files for the loud channels exist in the Android project', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const f of ['kamatis_focus_done.wav', 'kamatis_break_done.wav'])
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'res', 'raw', f)), f);
 });

@@ -69,7 +69,7 @@
     return { play, setMuted };
   }
 
-  const api = { createSound };
+  const api = { createSound, TUNES };
   root.PB = Object.assign(root.PB || {}, api);
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
