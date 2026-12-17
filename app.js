@@ -55,6 +55,7 @@
     let notifyAsked = saved.notifyAsked === true;
     const notifier = PB.createNotifier({
       plugin: native ? PB.localNotificationsPlugin(root) : null,
+      sound: native ? PB.alarmSoundPlugin(root) : null,
       asked: notifyAsked,
       onAsked: () => { notifyAsked = true; save(); },
     });

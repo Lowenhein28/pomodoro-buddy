@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { planAlerts, createNotifier, isNativeApp, localNotificationsPlugin, ALERT_TEXT } = require('../notify.js');
+const { planAlerts, createNotifier, isNativeApp, localNotificationsPlugin, alarmSoundPlugin, ALERT_TEXT } = require('../notify.js');
 
 const D = { focusMin: 25, shortMin: 5, longMin: 15, roundsBeforeLong: 4 };
 const running = (o) => Object.assign({ phase: 'focus', status: 'running', round: 1, remainingMs: 60000, overtimeMs: 0 }, o);
@@ -243,4 +243,74 @@ test('the sound files for the loud channels exist in the Android project', () =>
   const path = require('node:path');
   for (const f of ['kamatis_focus_done.wav', 'kamatis_break_done.wav'])
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'res', 'raw', f)), f);
+});
+
+function fakeSound(over) {
+  const s = { calls: [], set(o) { s.calls.push(o); return Promise.resolve(); } };
+  return Object.assign(s, over);
+}
+
+test('alarmSoundPlugin finds the plugin or returns null', () => {
+  const plugin = {};
+  assert.equal(alarmSoundPlugin({}), null);
+  assert.equal(alarmSoundPlugin({ Capacitor: { isNativePlatform: () => false, Plugins: { KamatisAlarm: plugin } } }), null);
+  assert.equal(alarmSoundPlugin({ Capacitor: { isNativePlatform: () => true, Plugins: { KamatisAlarm: plugin } } }), plugin);
+  assert.equal(alarmSoundPlugin({ Capacitor: { isNativePlatform: () => true, registerPlugin: (n) => (n === 'KamatisAlarm' ? plugin : null) } }), plugin);
+});
+
+test('the alarm sound follows the plan: one set per change, with time and kind', async () => {
+  const p = fakePlugin();
+  const s = fakeSound();
+  const n = createNotifier({ plugin: p, sound: s });
+  const plan = [{ id: 1, at: 5000, title: 'Kamatis', body: 'a', kind: 'focus' }, { id: 2, at: 9000, title: 'Kamatis', body: 'b', kind: 'break' }];
+  n.sync(plan, { muted: false });
+  n.sync(plan, { muted: false });
+  await flush();
+  assert.deepEqual(s.calls, [{ alarms: [{ slot: 1, at: 5000, kind: 'focus' }, { slot: 2, at: 9000, kind: 'break' }] }]);
+});
+
+test('muted or empty plan clears the alarm sound', async () => {
+  const p = fakePlugin();
+  const s = fakeSound();
+  const n = createNotifier({ plugin: p, sound: s });
+  n.sync(A, { muted: true });
+  n.sync([], { muted: true });
+  await flush();
+  assert.deepEqual(s.calls, [{ alarms: [] }, { alarms: [] }]);
+});
+
+test('a missing or failing alarm sound plugin changes nothing else', async () => {
+  const p = fakePlugin();
+  const n = createNotifier({ plugin: p, sound: { set() { throw new Error('no'); } } });
+  n.sync(A, { muted: false });
+  const n2 = createNotifier({ plugin: fakePlugin(), sound: { set() { return Promise.reject(new Error('no')); } } });
+  n2.sync(A, { muted: false });
+  await flush();
+  assert.equal(names(p).filter((x) => x === 'schedule').length, 1);
+  const n3 = createNotifier({ plugin: null, sound: fakeSound() });
+  n3.sync(A, { muted: false });
+});
+
+test('the alarm sound still works when the notification plugin is missing', async () => {
+  const s = fakeSound();
+  const n = createNotifier({ plugin: null, sound: s });
+  n.sync(A, { muted: false });
+  await flush();
+  assert.equal(s.calls.length, 1);
+});
+
+test('a first Start waits for the permission answer before scheduling', async () => {
+  let answer;
+  const p = fakePlugin({
+    checkPermissions() { return Promise.resolve({ display: 'prompt' }); },
+    requestPermissions() { p.calls.push(['requestPermissions']); return new Promise((r) => { answer = r; }); },
+  });
+  const n = createNotifier({ plugin: p });
+  n.askOnce();
+  n.sync(A, { muted: false });
+  await flush();
+  assert.equal(names(p).filter((x) => x === 'schedule').length, 0, 'not before the answer');
+  answer({ display: 'granted' });
+  await flush();
+  assert.equal(names(p).filter((x) => x === 'schedule').length, 1, 'right after the answer');
 });

@@ -5,10 +5,9 @@
     tl: { focus: 'Focus tapos na. Break muna!', break: 'Break over. Balik trabaho.' },
     en: { focus: 'Focus done. Take your break!', break: "Break's over. Back to it." },
   };
-  // The loud channels play Kamatis's own alarm tunes (android/app/src/main/res/raw) and are made by
-  // MainActivity with the alarm sound setting, so they ring even on silent or vibrate.
+  // The loud channels only show the notification and vibrate. MainActivity makes them silent, because
+  // the tune comes from KamatisAlarm (see alarmSoundPlugin).
   const CHANNEL_BY_KIND = { focus: 'kamatis-focus-done', break: 'kamatis-break-done' };
-  const SOUND_BY_KIND = { focus: 'kamatis_focus_done', break: 'kamatis_break_done' };
   const CHANNEL_QUIET = 'kamatis-quiet';
 
   // key = the phase that just ended; short and long breaks both read "break".
@@ -51,13 +50,27 @@
     return null;
   }
 
-  function createNotifier({ plugin, asked = false, onAsked = () => {} }) {
+  // The alarm sound is played by the app's own native code (KamatisAlarm), on the alarm volume, so it
+  // rings on silent and vibrate like an alarm clock. The notification itself is shown by the plugin.
+  function alarmSoundPlugin(r) {
+    if (!isNativeApp(r)) return null;
+    const cap = r.Capacitor;
+    if (cap.Plugins && cap.Plugins.KamatisAlarm) return cap.Plugins.KamatisAlarm;
+    if (typeof cap.registerPlugin === 'function') {
+      try { return cap.registerPlugin('KamatisAlarm') || null; } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  function createNotifier({ plugin, sound = null, asked = false, onAsked = () => {} }) {
     let last = null; // what was last sent: { muted, alerts }
     let channelsReady = null;
     // Every alert gets a new number. Cancelling a number also removes a notification that is already
     // showing, so a number that may have fired must never be cancelled or reused.
     let nextId = (Date.now() % 1000000000) + 1;
     let askedBefore = asked;
+    // While the permission question is open, scheduling waits. Android refuses alerts until it is answered.
+    let gate = Promise.resolve();
 
     // Every plugin call goes through here so a missing or broken plugin never throws.
     function call(name, arg) {
@@ -71,8 +84,8 @@
     function makeChannels() {
       if (!channelsReady) {
         channelsReady = Promise.all([
-          call('createChannel', { id: CHANNEL_BY_KIND.focus, name: 'Focus done', importance: 4, vibration: true, sound: SOUND_BY_KIND.focus + '.wav' }),
-          call('createChannel', { id: CHANNEL_BY_KIND.break, name: 'Break over', importance: 4, vibration: true, sound: SOUND_BY_KIND.break + '.wav' }),
+          call('createChannel', { id: CHANNEL_BY_KIND.focus, name: 'Focus done', importance: 4, vibration: true }),
+          call('createChannel', { id: CHANNEL_BY_KIND.break, name: 'Break over', importance: 4, vibration: true }),
           call('createChannel', { id: CHANNEL_QUIET, name: 'Quiet session alerts', importance: 3, vibration: false, sound: '' }),
         ]);
       }
@@ -88,9 +101,14 @@
     }
 
     function sync(alerts, { muted } = {}) {
-      if (!plugin) return;
+      if (!plugin && !sound) return;
       if (same(last, { muted: !!muted, alerts })) return;
       last = { muted: !!muted, alerts };
+      if (sound) {
+        const alarms = muted ? [] : alerts.map((a, i) => ({ slot: i + 1, at: a.at, kind: a.kind }));
+        try { Promise.resolve(sound.set({ alarms })).catch(() => undefined); } catch (e) { /* no alarm sound, notification still works */ }
+      }
+      if (!plugin) return undefined;
       const chain = makeChannels()
         .then(() => call('getPending'))
         .then((res) => {
@@ -98,6 +116,7 @@
           const waiting = res && Array.isArray(res.notifications) ? res.notifications.map((n) => ({ id: n.id })) : [];
           return waiting.length ? call('cancel', { notifications: waiting }) : undefined;
         })
+        .then(() => gate)
         .then(() => {
           if (!alerts.length) return undefined;
           return call('schedule', {
@@ -113,7 +132,13 @@
       return chain;
     }
 
-    async function askOnce() {
+    function askOnce() {
+      const answer = ask();
+      gate = answer.then(() => undefined, () => undefined);
+      return answer;
+    }
+
+    async function ask() {
       if (!plugin) return false;
       const status = await call('checkPermissions');
       const display = status && status.display;
@@ -130,7 +155,7 @@
     return { sync, askOnce };
   }
 
-  const api = { ALERT_TEXT, planAlerts, isNativeApp, localNotificationsPlugin, createNotifier };
+  const api = { ALERT_TEXT, planAlerts, isNativeApp, localNotificationsPlugin, alarmSoundPlugin, createNotifier };
   root.PB = Object.assign(root.PB || {}, api);
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

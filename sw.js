@@ -2,21 +2,21 @@
 // Network first, so people online always get the newest files; the saved copy is only for offline.
 // When you bump ?v= in index.html, bump CACHE and FILES here too (tests/pwa.test.js checks).
 // Offline fallback for pages is ./ not index.html: Cloudflare answers index.html with a redirect, and browsers refuse a saved redirect for a page.
-const CACHE = 'pomodoro-buddy-v17';
+const CACHE = 'pomodoro-buddy-v19';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'style.css?v=17',
-  'timer.js?v=17',
-  'lang.js?v=17',
-  'lines.js?v=17',
-  'lines-en.js?v=17',
-  'buddy.js?v=17',
-  'face.js?v=17',
-  'sound.js?v=17',
-  'notify.js?v=17',
-  'app.js?v=17',
+  'style.css?v=19',
+  'timer.js?v=19',
+  'lang.js?v=19',
+  'lines.js?v=19',
+  'lines-en.js?v=19',
+  'buddy.js?v=19',
+  'face.js?v=19',
+  'sound.js?v=19',
+  'notify.js?v=19',
+  'app.js?v=19',
   'icons/favicon.svg',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
