@@ -24,14 +24,16 @@ public class MainActivity extends BridgeActivity {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (manager == null) return;
-        makeAlertChannel(manager, "kamatis-focus-done", "Focus done");
-        makeAlertChannel(manager, "kamatis-break-done", "Break over");
+        makeAlertChannel(manager, "kamatis-focus-done", "Focus done", true);
+        makeAlertChannel(manager, "kamatis-break-done", "Break over", true);
+        // Muted: still shows on the screen, but no sound and no vibration.
+        makeAlertChannel(manager, "kamatis-muted", "Muted session alerts", false);
     }
 
-    private void makeAlertChannel(NotificationManager manager, String id, String name) {
+    private void makeAlertChannel(NotificationManager manager, String id, String name, boolean vibrate) {
         NotificationChannel channel = new NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH);
         channel.setSound(null, null);
-        channel.enableVibration(true);
+        channel.enableVibration(vibrate);
         manager.createNotificationChannel(channel);
     }
 }

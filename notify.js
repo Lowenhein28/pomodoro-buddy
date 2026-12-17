@@ -8,7 +8,7 @@
   // The loud channels only show the notification and vibrate. MainActivity makes them silent, because
   // the tune comes from KamatisAlarm (see alarmSoundPlugin).
   const CHANNEL_BY_KIND = { focus: 'kamatis-focus-done', break: 'kamatis-break-done' };
-  const CHANNEL_QUIET = 'kamatis-quiet';
+  const CHANNEL_QUIET = 'kamatis-muted';
 
   // key = the phase that just ended; short and long breaks both read "break".
   const kindOf = (phase) => (phase === 'focus' ? 'focus' : 'break');
@@ -86,7 +86,7 @@
         channelsReady = Promise.all([
           call('createChannel', { id: CHANNEL_BY_KIND.focus, name: 'Focus done', importance: 4, vibration: true }),
           call('createChannel', { id: CHANNEL_BY_KIND.break, name: 'Break over', importance: 4, vibration: true }),
-          call('createChannel', { id: CHANNEL_QUIET, name: 'Quiet session alerts', importance: 3, vibration: false, sound: '' }),
+          call('createChannel', { id: CHANNEL_QUIET, name: 'Muted session alerts', importance: 4, vibration: false }),
         ]);
       }
       return channelsReady;

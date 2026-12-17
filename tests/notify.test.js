@@ -144,7 +144,7 @@ test('mute switches channel and reschedules', async () => {
   const s = p.calls.filter((c) => c[0] === 'schedule');
   assert.equal(s.length, 2);
   assert.equal(s[0][1].notifications[0].channelId, 'kamatis-focus-done');
-  assert.equal(s[1][1].notifications[0].channelId, 'kamatis-quiet');
+  assert.equal(s[1][1].notifications[0].channelId, 'kamatis-muted');
 });
 
 test('schedule payload', async () => {
@@ -154,7 +154,7 @@ test('schedule payload', async () => {
   await flush();
   const firstSchedule = names(p).indexOf('schedule');
   const channels = p.calls.filter((c) => c[0] === 'createChannel').map((c) => c[1].id).sort();
-  assert.deepEqual(channels, ['kamatis-break-done', 'kamatis-focus-done', 'kamatis-quiet']);
+  assert.deepEqual(channels, ['kamatis-break-done', 'kamatis-focus-done', 'kamatis-muted']);
   assert.ok(names(p).lastIndexOf('createChannel') < firstSchedule, 'channels first');
   const note = p.calls[firstSchedule][1].notifications[0];
   assert.ok(note.schedule.at instanceof Date);
@@ -235,7 +235,7 @@ test('each kind of alert uses its own sound channel', async () => {
   const m = createNotifier({ plugin: q });
   m.sync([{ id: 1, at: 5000, title: 'Kamatis', body: 'a', kind: 'focus' }], { muted: true });
   await flush();
-  assert.equal(q.calls.find((c) => c[0] === 'schedule')[1].notifications[0].channelId, 'kamatis-quiet');
+  assert.equal(q.calls.find((c) => c[0] === 'schedule')[1].notifications[0].channelId, 'kamatis-muted');
 });
 
 test('the sound files for the loud channels exist in the Android project', () => {
@@ -313,4 +313,14 @@ test('a first Start waits for the permission answer before scheduling', async ()
   answer({ display: 'granted' });
   await flush();
   assert.equal(names(p).filter((x) => x === 'schedule').length, 1, 'right after the answer');
+});
+
+test('the muted channel is high importance so the alert shows, but has no vibration and no sound', async () => {
+  const p = fakePlugin();
+  createNotifier({ plugin: p }).sync(A, { muted: true });
+  await flush();
+  const ch = p.calls.filter((c) => c[0] === 'createChannel').map((c) => c[1]).find((c) => c.id === 'kamatis-muted');
+  assert.equal(ch.importance, 4);
+  assert.equal(ch.vibration, false);
+  assert.ok(!ch.sound || ch.sound === '', 'no sound file');
 });
