@@ -65,7 +65,7 @@ test('cache name follows the asset version', () => {
   const { CACHE } = require('../sw.js');
   const v = read('index.html').match(/\?v=(\d+)"/)[1];
   assert.equal(CACHE, 'pomodoro-buddy-v' + v);
-  assert.equal(v, '13');
+  assert.equal(v, '14');
 });
 
 test('studio links are on the main screen and in Settings, opening safely in a new tab', () => {
