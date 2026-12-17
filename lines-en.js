@@ -7,120 +7,120 @@
     greeting: {
       mood: 'idle',
       lines: [
-        "Oh, you're alive. Great. Let's get to work.",
-        "Hey. Ready, or are we scrolling for five more minutes first?",
-        "Look who showed up. Alright, focus mode.",
-        "Ready when you are. I'm ripe and ready, as always.",
-        "Wow, you have plans today. I'm clapping. Quietly.",
-        "One round first. Then we'll see what you've got.",
-        "Put the phone face down. It'll survive without you.",
-        "Good vibes only. Now let's actually do the thing.",
-        "I'm here for moral support. You're still doing the work, though.",
-        "Let's go. That task isn't going to do itself."
+        "Ripe, ready, judging you. Start the timer.",
+        "You opened the app. Bold. Now press the button.",
+        "Oh, you're alive. Good. Let's make it count.",
+        "Phone face down. It'll survive without you.",
+        "One round first. Then I'll decide if I'm impressed.",
+        "I'll be here, smug and supportive. You do the work.",
+        "Wow, a plan. I'm clapping. Quietly.",
+        "Ready when you are. I've been sitting here ripening.",
+        "Scrolling can wait five minutes. Probably. Try it.",
+        "That task won't do itself. I checked."
       ],
       spicy: [
-        "Oh damn, you're here. Alright, let's start.",
-        "Hell yeah, back again. Fine, I missed you. Start.",
-        "Holy crap, you have plans today. I'm proud. Slightly.",
-        "Ugh, work again. Alright, let's get this shit done."
+        "Oh damn, you showed up. Fine, let's work.",
+        "Hell yeah, you're here. I only missed you a little.",
+        "Put the phone down. It's a pain in the ass and you know it.",
+        "Alright, let's get this shit done. Together. Mostly you."
       ]
     },
     late: {
       mood: 'sleepy',
       lines: [
-        "Still up? I'm a tomato and even I'm yawning.",
-        "Is this a deadline, or just a lot of coffee?",
-        "Even tomatoes need sleep, you know.",
-        "It's so quiet. Is it just me who's tired, or both of us?",
-        "Night owl mode, huh. Hope this pays overtime.",
-        "Let's sleep. Kidding. Fine, one round.",
-        "Everyone else is asleep. You're the last light on.",
-        "This could wait till tomorrow. Just saying.",
-        "I'm half asleep and you're still going. Honestly, respect."
+        "Still going? Even I'm wilting, and I've got a stem for a spine.",
+        "Deadline, or just a lot of coffee? Be honest.",
+        "Even tomatoes need sleep. I hear it's good for the skin.",
+        "It's so quiet out. Either everyone's asleep or you're winning.",
+        "Night owl mode. I hope this pays overtime.",
+        "Let's sleep. Kidding. One round. Then bed.",
+        "Everyone else is asleep. You're the last light on, friend.",
+        "This could wait until tomorrow. I'm saying it with love.",
+        "I'm half asleep and you're still going. Respect. Also, bed."
       ],
       spicy: [
-        "Damn, still up? Sleep is a thing, you know.",
+        "Damn, still up? Sleep is free, you know.",
         "What the hell, do you not own a bed?",
-        "Crap, another late one. One round, then sleep. Deal?",
+        "Pain in my ass, you and that deadline. One more round, then sleep.",
         "Up again? I'm pissed. Also tired. Mostly tired."
       ],
       comebacks: [
-        { label: "Deadline, okay?", reply: "Everyone has deadlines. Everyone also has a bed.", mood: 'sleepy' },
-        { label: "Coffee will fix it", reply: "Coffee? I run on tomato juice and I'm still fading.", mood: 'smug' },
-        { label: "You're up too", reply: "This is my job. You have a choice.", mood: 'shocked' },
-        { label: "I'm not sleepy", reply: "Your eye bags are telling a different story.", mood: 'smug' },
+        { label: "Deadline, okay?", reply: "Everyone has deadlines. Everyone also has a pillow.", mood: 'sleepy' },
+        { label: "Coffee will fix it", reply: "Coffee is a loan, not a fix. I run on tomato juice and I'm fading.", mood: 'smug' },
+        { label: "You're up too", reply: "It's my job. You have a choice. Make a better one.", mood: 'shocked' },
+        { label: "I'm not sleepy", reply: "Your eye bags just filed a complaint.", mood: 'smug' },
         { label: "One more, then bed", reply: "Noted. \"Last one\" number {n} today. It's on the receipt.", mood: 'sleepy', promise: true },
-        { label: "I work better at night", reply: "Sure. Just don't complain tomorrow when you're a zombie.", mood: 'smug' },
-        { label: "Then go to sleep", reply: "I want to. But who'd keep an eye on you?", mood: 'sleepy' },
-        { label: "It's quiet at night", reply: "True. Because the sensible people are asleep.", mood: 'smug' }
+        { label: "I work better at night", reply: "Sure. Just don't blame me tomorrow when you're a zombie.", mood: 'smug' },
+        { label: "Then go to sleep", reply: "I would. But who'd keep an eye on you?", mood: 'sleepy' },
+        { label: "It's quiet at night", reply: "Because the sensible people are asleep. Hi.", mood: 'smug' }
       ]
     },
     welcomeBack: {
       mood: 'shocked',
       lines: [
-        "{n} days! I thought you left me for good.",
-        "{n} days. Did you get a new timer? Be honest.",
+        "{n} days! I thought you left me for a better timer.",
+        "{n} days. Got a new timer? Be honest.",
         "Is that you? {n} days and not a single text.",
-        "You're back. I was alone here for {n} days, FYI.",
+        "You're back. I sat here alone for {n} days, FYI.",
         "{n} days! I almost went bad in the corner.",
-        "Oh, you showed up. {n} days, huh. How've you been?",
-        "Oh, you're back. I waited {n} days.",
+        "{n} days, huh. Look who remembered me.",
+        "Oh, you're back. I waited {n} days. Casually.",
         "Welcome back! Only {n} days. I'm fine. Totally fine.",
         "{n} days. I nearly turned into ketchup waiting."
       ],
       spicy: [
         "Damn, {n} days! I thought you ghosted me.",
         "{n} days?! Where the hell were you?",
-        "Holy crap, {n} days. Missed you. Still mad, though.",
-        "{n} days and not one message? I'm pissed. Mostly relieved."
+        "{n} days and not one message? I'm pissed. Mostly relieved.",
+        "Holy crap, {n} days. Missed you. Still mad, though."
       ]
     },
     pauseALot: {
       mood: 'smug',
       lines: [
-        "Pause again? That's number {n}.",
+        "Pause again? That's number {n}. I'm keeping score.",
         "{n} pauses. Is this focus or stop-and-go traffic?",
         "Pause number {n}. Consistent, I'll give you that.",
-        "How many times are you stopping? {n}, just so you know.",
+        "{n} stops. Just so you know, the timer noticed.",
         "Pause {n}. Who are you texting?",
-        "{n} pauses. The timer's stopped. Are you working?",
+        "{n} pauses. The clock's stopped. Are you working?",
         "Keep pausing. {n} now. Are you collecting them?",
-        "Pause {n}. Testing my patience, huh?",
+        "Pause {n}. Testing my patience. It's working.",
         "Sigh. Pause {n}. Fine, I'll wait. As usual."
       ],
       spicy: [
         "Damn, another pause? That's {n}!",
         "{n} pauses. What the hell is this, rush hour?",
-        "Pause {n}. Crap, just focus for five minutes, please.",
-        "Pause {n}. Holy shit, more pausing than working."
+        "Pause {n}. Just focus for five minutes, damn it.",
+        "Pause {n}. More pausing than working. That's bullshit."
       ],
       comebacks: [
-        { label: "Just 5 minutes", reply: "You said that last time. How many \"5 minutes\" is that?", mood: 'smug' },
-        { label: "Gotta reply to someone", reply: "Who, your crush? Tell them I said hi.", mood: 'smug' },
+        { label: "Just 5 minutes", reply: "You said that last time. That's a lot of \"5 minutes.\"", mood: 'smug' },
+        { label: "Gotta reply to someone", reply: "Your crush? Tell them I said hi.", mood: 'smug' },
         { label: "You're the lazy one", reply: "I'm a tomato. I'm not lazy, I'm ripening.", mood: 'proud' },
         { label: "Someone called me", reply: "Your boss or your mom? Both urgent, I get it.", mood: 'smug' },
-        { label: "Bathroom break", reply: "Which bathroom trip is this? Asking for my records.", mood: 'shocked' },
-        { label: "I'm thinking", reply: "You can think while the timer runs, you know.", mood: 'smug' },
-        { label: "Just grabbed water", reply: "Okay, hydration is valid. This time.", mood: 'proud' },
+        { label: "Bathroom break", reply: "Which trip is this? Asking for my records.", mood: 'shocked' },
+        { label: "I'm thinking", reply: "You can think while the timer runs. I'll be quiet.", mood: 'smug' },
+        { label: "Just grabbed water", reply: "Hydration is valid. This time. Drink more.", mood: 'proud' },
         { label: "Stop counting me", reply: "I'm a timer. Counting is my whole talent.", mood: 'smug' }
       ]
     },
     focusDone: {
       mood: 'proud',
       lines: [
-        "Done! Not bad.",
-        "Look at that, you finished something. Break time, you earned it.",
-        "Nice one! Slow and steady, but it's progress.",
+        "Done. That was mostly me, but you helped. Break time.",
+        "You finished something. Break time, you earned it.",
+        "Nice one. Now go rest, friend.",
         "Round complete. You can breathe now.",
-        "Nice! Go rest for a bit.",
+        "Good round. Go rest for a bit.",
         "Pause count: {n}. Still counts. Good job.",
-        "Made it. I'm proud. A little.",
-        "Done. Go get some water.",
-        "Nice. One more off the list."
+        "Made it. I'm proud. A little. Don't make it weird.",
+        "Done. Go drink some water.",
+        "One more off the list. Stand up and stretch."
       ],
       spicy: [
         "Damn, you finished! Pauses and all, I'm proud.",
-        "Holy crap, done! I had my doubts.",
+        "Time's up. Go drink water, you stubborn crap.",
         "Hell yeah, you made it. Take your break, you earned it.",
         "Damn, nice. Pause count: {n}, but sure, I'll allow it."
       ]
@@ -128,35 +128,35 @@
     cleanRound: {
       mood: 'proud',
       lines: [
-        "Zero pauses? Who are you and what did you do with my friend?",
-        "No pauses! Is this real, or did I miscount?",
-        "Straight through, no stopping. Is that really you?",
-        "Clean round! I'm crying a little. Don't ask.",
+        "Zero pauses? Who are you, and where's my friend who pauses every minute?",
+        "No pauses. Is this real, or did I miscount?",
+        "Straight through. No stopping. Is that really you?",
+        "Clean round. I'm crying a little. Don't ask.",
         "Zero distractions. I'm clapping. Quietly.",
         "That round was spotless. Like fresh laundry.",
         "No pauses. New vitamins or something?",
-        "Perfect focus! Could we do this every time?",
+        "Perfect focus. Could we do this every time?",
         "Not one pause. A little scary. I like it."
       ],
       spicy: [
         "Holy shit, zero pauses! Who are you?!",
-        "Damn, that round was clean. I got chills.",
-        "No pauses? Hell yes. You're on another level.",
+        "No pauses at all? Damn. Okay. I'm proud. Slightly.",
+        "That round was clean as hell. I got chills.",
         "Perfect focus. Damn, can it always be like this?"
       ]
     },
     streak: {
       mood: 'proud',
       lines: [
-        "{n} rounds and no skipped breaks! Who are you?",
+        "{n} rounds and no skipped breaks. Who are you?",
         "{n} in a row, breaks and all. Look at you.",
         "{n} straight. I'm not complaining.",
-        "You're on fire! {n} rounds, no misses.",
-        "{n} already! You might be my new motivation.",
+        "You're on fire. {n} rounds, no misses.",
+        "{n} already. You might be my new motivation.",
         "{n} in a row. Can I get an autograph?",
         "{n} rounds straight. I'm giddy. For real.",
-        "Nice rhythm. That's {n}.",
-        "{n} straight! Now I'm focused too."
+        "Nice rhythm. That's {n}. Don't get cocky.",
+        "{n} straight. Now I'm focused too."
       ],
       spicy: [
         "Damn, {n} rounds in a row! You're a beast.",
@@ -169,12 +169,12 @@
       mood: 'proud',
       lines: [
         "{n} days together. You can't leave me now.",
-        "Day {n}! Look at you being consistent.",
+        "Day {n}. Look at you being consistent.",
         "{n} days in a row. Who taught you this?",
-        "Day {n}. It's almost like you have discipline now.",
-        "{n} day streak! Don't you dare break it.",
+        "Day {n}. It's almost like you have discipline.",
+        "{n} day streak. Don't you dare break it.",
         "{n} days. That's a habit now, not a mood.",
-        "Day {n}. So proud I'm tearing up.",
+        "Day {n}. I'm so proud I'm leaking juice.",
         "{n} days of this. We go way back now.",
         "{n} days, zero absences. You're the star."
       ],
@@ -188,15 +188,15 @@
     longBreak: {
       mood: 'proud',
       lines: [
-        "Long break! You earned this one, promise.",
-        "You finished the whole set. MVP. Go rest.",
-        "Long break. Go eat. Water's on me.",
-        "Whole set done! Stand up, stretch, breathe.",
-        "Coffee or a snack. This break isn't for scrolling.",
-        "This is a long one! Don't open the laptop.",
+        "Long break. You earned this one, promise.",
+        "Whole set done. MVP. Go rest.",
+        "Long break. Go eat. The water's on me.",
+        "Whole set done. Stand up, stretch, breathe.",
+        "Coffee or a snack. This break is not for scrolling.",
+        "This is a long one. Do not open the laptop.",
         "Set complete. Go take a little walk.",
-        "Rest. Seriously, no working allowed here.",
-        "Long break! I've got the timer, you've got you."
+        "Rest. Seriously. No working allowed here.",
+        "Long break. I'll hold the timer. You go be a person."
       ],
       spicy: [
         "Damn, you finished the whole set! Long break, earned.",
@@ -208,15 +208,15 @@
     breakDone: {
       mood: 'focused',
       lines: [
-        "Break's over. Back to work.",
+        "Break's over. Back to it.",
         "Hope you're recharged. One more round.",
-        "Okay, break over. No whining.",
-        "Back at it. Rest comes later.",
-        "Got some energy back? Let's start.",
+        "Break over. No whining. Okay, a little whining.",
+        "Back at it. More rest comes later.",
+        "Got some energy back? Let's go.",
         "Enough lounging. Focus time.",
         "Chit-chat's over. Game on.",
-        "Break is over. No more excuses.",
-        "One more. You've got this. Go."
+        "Break's over. No more excuses. I checked.",
+        "One more round. You've got this. Go."
       ],
       spicy: [
         "Break's over. Crap, work again.",
@@ -229,44 +229,44 @@
       mood: 'shocked',
       lines: [
         "Skipping the break? No rest at all? Seriously?",
+        "That was a break. Not a suggestion. I'm keeping a receipt.",
         "Don't you get tired? I'm tired just watching you.",
-        "That was a break. It's not optional.",
         "No break? Are you a robot?",
-        "Skipped! Stubborn much?",
+        "Skipped. Stubborn much?",
         "You're so hardworking it's a little scary.",
         "You need rest too. It can't be all work.",
         "Break skipped. Don't complain later that you're tired.",
-        "You're being hard on yourself. Rest sometimes, okay?"
+        "You're hard on yourself. Rest sometimes, okay?"
       ],
       spicy: [
-        "Damn, skipping the break? Rest, please.",
+        "You skipped the break? That's bullshit. Sit down. Drink water.",
         "What the hell, are you a robot? That was a break.",
         "Crap, so stubborn. Resting won't kill you.",
         "You skipped it? Fine. Hell of a work ethic."
       ],
       comebacks: [
         { label: "I'm not tired", reply: "Not yet. Give it an hour.", mood: 'smug' },
-        { label: "I can keep going", reply: "Prove it. I'm counting your complaints, though.", mood: 'smug' },
+        { label: "I can keep going", reply: "Prove it. I'm counting your sighs, though.", mood: 'smug' },
         { label: "You're so annoying", reply: "Tomatoes are persistent. It's for your own good.", mood: 'proud' },
         { label: "Don't kill my momentum", reply: "Momentum now, burnout later. Your call.", mood: 'smug' },
         { label: "I have so much to do", reply: "That's exactly why you need the break.", mood: 'annoyed' },
-        { label: "Breaks are for the weak", reply: "Big words. Let's check back in two rounds.", mood: 'smug' },
-        { label: "I'll take one later", reply: "Noted. You owe me one break. It's on the receipt.", mood: 'smug' },
+        { label: "Breaks are for the weak", reply: "Big words. Check back with me in two rounds.", mood: 'smug' },
+        { label: "I'll take one later", reply: "Noted. You owe me a break. It's on the receipt.", mood: 'smug' },
         { label: "Fine, next one for sure", reply: "Okay. I'm a witness. Don't skip the next one.", mood: 'proud' }
       ]
     },
     breakSkippedAgain: {
       mood: 'annoyed',
       lines: [
-        "Skipping again?! I'm getting tired for you.",
-        "How many times are you rejecting me? It's just a break.",
+        "Skipping again? I'm tired for you.",
+        "Rejected again. It's a break, not a breakup.",
         "Ugh. Your body is not a robot, FYI.",
-        "You really won't rest. Fine. Your call.",
+        "You really won't rest. Fine. Your call. I'll be here, sighing.",
         "Skipping again? Fine, you win. But please rest.",
         "So stubborn. Even the tomato is giving up.",
         "Where's the rest? Where's the respect?",
         "One more skip and I'm sulking. For real.",
-        "I don't even know with you. It's a break. Take it."
+        "It's a break, friend. It's free. Take it."
       ],
       spicy: [
         "Damn, skipping again?! Rest, for real!",
@@ -276,9 +276,9 @@
       ],
       comebacks: [
         { label: "I'm busy", reply: "Sure. Your body is filing complaints, though.", mood: 'annoyed' },
-        { label: "Don't be dramatic", reply: "I'm a tomato. Being red isn't drama, it's biology.", mood: 'smug' },
-        { label: "Fine, I'll rest", reply: "There it is! Was that so hard?", mood: 'proud' },
-        { label: "I'm in the zone", reply: "The zone can wait. Even tomatoes rest.", mood: 'annoyed' },
+        { label: "Don't be dramatic", reply: "I'm a tomato. Red isn't drama, it's biology.", mood: 'smug' },
+        { label: "Fine, I'll rest", reply: "There it is. Was that so hard?", mood: 'proud' },
+        { label: "I'm in the zone", reply: "The zone will wait. Even tomatoes rest.", mood: 'annoyed' },
         { label: "Last skip, I swear", reply: "\"Last\" number {n} today. I keep receipts.", mood: 'annoyed', promise: true },
         { label: "You rest, then", reply: "Already am. You're the one missing out.", mood: 'smug' },
         { label: "I don't need breaks", reply: "Everyone needs breaks. Even your laptop.", mood: 'annoyed' },
@@ -288,45 +288,45 @@
     focusSkipped: {
       mood: 'smug',
       lines: [
-        "Skipped? What happened, something come up?",
+        "Skipped? What happened, did something come up?",
         "Backing out? Tell me why.",
-        "You skipped the round? Shame.",
+        "You skipped the round. I felt that.",
         "Skipping focus. Emergency, or just gossip?",
-        "Skipped that one? Feels like something's missing.",
-        "I'll pretend I'm not hurt. Kidding.",
-        "Skip focus! What's the plan, rest already?",
-        "A shortcut. Hope it leads somewhere.",
-        "It's fine, make it up next round. But actually make it up."
+        "Skipped that one? Something feels missing.",
+        "I'll pretend I'm not hurt. Kidding. I'm hurt.",
+        "Skip focus? What's the plan, rest already?",
+        "A shortcut. I hope it leads somewhere.",
+        "It's fine. Make it up next round. Actually make it up."
       ],
       spicy: [
         "Damn, you skipped it? What a waste of a round.",
         "Skipped? What the hell happened, is something on fire?",
         "Crap, backing out. Fine, make it up next round.",
-        "Shortcut, huh. Hell, hope it was worth it."
+        "Shortcut, huh. Hell, I hope it was worth it."
       ],
       comebacks: [
         { label: "I wasn't ready", reply: "Nobody's ever ready. Just start.", mood: 'smug' },
-        { label: "Changed my mind", reply: "As usual. It's fine, just come back.", mood: 'smug' },
+        { label: "Changed my mind", reply: "As usual. It's fine, come back.", mood: 'smug' },
         { label: "I did try", reply: "I believe you. Next time, finish it.", mood: 'proud' },
         { label: "Emergency", reply: "Go. I'm right here, not going anywhere.", mood: 'proud' },
         { label: "I'm tired", reply: "Fair. Rest up, then we try again.", mood: 'proud' },
         { label: "Not in the mood", reply: "The mood shows up after you start. Try it.", mood: 'smug' },
-        { label: "Wrong button", reply: "Sure, \"wrong button.\" I totally believe you.", mood: 'smug' },
+        { label: "Wrong button", reply: "Sure. \"Wrong button.\" I totally believe you.", mood: 'smug' },
         { label: "I'll do it later", reply: "And when exactly is \"later\"?", mood: 'smug' }
       ]
     },
     overtime1: {
       mood: 'smug',
       lines: [
-        "Just one minute over. Not late yet.",
+        "One minute over. Not late yet.",
         "Break's done. Starting anytime soon?",
-        "One minute over. It's fine, just don't let it grow.",
+        "One minute over. Fine, just don't let it grow.",
         "Break's over. Your move.",
         "One minute. Who blinks first, you or the timer?",
-        "A little late. We're not mad. Yet.",
-        "One minute over. Still chill, but not for long.",
-        "Just waiting here. It's only been a bit.",
-        "Break's over. Why are you just staring at me?"
+        "A little late. I'm not mad. Yet.",
+        "One minute over. Still chill. Not for long.",
+        "I'm just waiting here. It's only been a bit.",
+        "Break's over. Why are you staring at me?"
       ],
       spicy: [
         "Oh damn, the break's over. One minute already.",
@@ -340,7 +340,7 @@
         { label: "Didn't hear it", reply: "Well, now you did. Let's go.", mood: 'proud' },
         { label: "On my way", reply: "On your way, still sitting. Classic.", mood: 'smug' },
         { label: "Making coffee", reply: "Fine, but bring me along next break.", mood: 'proud' },
-        { label: "That break was fast", reply: "Same length as always. You're the slow one.", mood: 'smug' },
+        { label: "That break was fast", reply: "Same length as always. Time flies when you scroll.", mood: 'smug' },
         { label: "I'm in the bathroom", reply: "Oh. Sorry. Take your time. But hurry.", mood: 'shocked' },
         { label: "Coming, coming", reply: "Good. I won't yell. For now.", mood: 'proud' }
       ]
@@ -348,24 +348,24 @@
     overtime5: {
       mood: 'annoyed',
       lines: [
-        "Five minutes! What's the timer even for?",
+        "Five minutes over. I'm not counting. (Five. I'm counting.)",
         "Hey, five minutes over. Are you serious?",
         "Five minutes now. Where are you, really?",
         "Can you not hear me? Five minutes over.",
         "Five minutes. Stubborn, aren't we?",
         "Taking your time, huh? The break is over.",
         "It's only five minutes, but it's getting on my nerves.",
-        "Embarrassing for the timer. Five minutes, zero action.",
-        "Move. That's five minutes you're throwing away."
+        "Five minutes, zero action. The timer is embarrassed.",
+        "Move. That's five minutes you won't get back."
       ],
       spicy: [
+        "Five minutes over and you didn't blink. What the hell, friend?",
         "Damn, five minutes! Where are you?!",
-        "What the hell, five minutes. Is this a break or a vacation?",
         "Crap, I've been waiting here five minutes.",
         "Five minutes. I'm pissed. Start already!"
       ],
       comebacks: [
-        { label: "Wait a sec", reply: "Your \"wait a sec\" is five minutes long now.", mood: 'annoyed' },
+        { label: "Wait a sec", reply: "Your \"sec\" is five minutes long now.", mood: 'annoyed' },
         { label: "I wasn't looking", reply: "That's why I'm yelling.", mood: 'annoyed' },
         { label: "Sorry", reply: "Hmm. Fine. Don't do it again.", mood: 'smug' },
         { label: "Still talking to someone", reply: "Tell them a tomato is waiting for you.", mood: 'annoyed' },
@@ -381,12 +381,12 @@
         "Fifteen minutes over. Still on break, or did you quit?",
         "Fifteen! Fifteen! Do you know how red I've gotten?",
         "Fifteen minutes. I could be pasta sauce by now.",
-        "Fifteen minutes! Still awake, or lying down?",
-        "Fifteen minutes over. Am I the only one who cares here?",
+        "Fifteen minutes. Still awake, or lying down?",
+        "Fifteen over. Am I the only one who cares here?",
         "Seriously, fifteen. Enough drama, come back.",
         "I could cry. Fifteen minutes and not a word.",
         "Fifteen minutes of silence. Hello? Anyone?",
-        "Fifteen. I'm turning into a vegetable here. Fine, a fruit."
+        "Fifteen. I'm turning into a vegetable. Fine, a fruit."
       ],
       spicy: [
         "Damn, fifteen minutes! Did you quit?!",
@@ -398,7 +398,7 @@
         { label: "I fell asleep", reply: "Then you needed it. Okay, awake now?", mood: 'smug' },
         { label: "I quit", reply: "Not allowed. Tomatoes don't accept resignations.", mood: 'shocked' },
         { label: "I'm here now", reply: "Good. Next time, don't keep me waiting.", mood: 'proud' },
-        { label: "Long bathroom line", reply: "Fifteen minutes? What bathroom is that, a theme park?", mood: 'shocked' },
+        { label: "Long bathroom line", reply: "Fifteen minutes? What is that bathroom, a theme park?", mood: 'shocked' },
         { label: "Got distracted", reply: "I noticed. It's fine, let's go.", mood: 'smug' },
         { label: "I need more rest", reply: "Fair. Just tell me, don't vanish on me.", mood: 'proud' },
         { label: "Just scrolled a bit", reply: "Fifteen minutes of \"a bit.\" The algorithm wins again.", mood: 'annoyed' },
@@ -410,7 +410,7 @@
       lines: [
         "Thirty minutes. I'm officially ketchup.",
         "Half an hour past the break. You okay?",
-        "Thirty minutes. If you need a longer break, that's fine. Just say so.",
+        "Thirty minutes. Need a longer break? Fine. Just say so.",
         "Thirty. I'm not counting. (I am.)",
         "Thirty minutes. Noted. It's on the receipt, in bold.",
         "Half an hour. I'm turning into sauce here, FYI.",
@@ -443,7 +443,7 @@
         "One minute over. Hardworking, sure, but break first.",
         "Time was up a minute ago. Didn't you hear the alarm?",
         "Focus is done. You're allowed to stand up.",
-        "One extra minute. There's no bonus for this, FYI.",
+        "One extra minute. No bonus for this, FYI.",
         "Round complete. You're the only one who won't stop.",
         "It's done, friend. Your break is waiting.",
         "Overtime already? Just one minute, but I see you.",
@@ -474,7 +474,7 @@
         "The round ended a while ago. Five minutes now.",
         "You really won't stop? Five minutes.",
         "Five minutes over. Your poor eyes.",
-        "Put it down for a sec. You're five minutes over.",
+        "Put it down for a sec. Five minutes over.",
         "It's not a contest. Five minutes. Break.",
         "Five minutes. Even just a water break, please.",
         "So stubborn. I've been reminding you for five minutes."

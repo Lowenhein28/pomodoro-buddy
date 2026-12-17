@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { planAlerts, createNotifier, isNativeApp, localNotificationsPlugin, alarmSoundPlugin, ALERT_TEXT } = require('../notify.js');
+const { planAlerts, createNotifier, isNativeApp, localNotificationsPlugin, alarmSoundPlugin, shouldOfferNotifications, ALERT_TEXT } = require('../notify.js');
 
 const D = { focusMin: 25, shortMin: 5, longMin: 15, roundsBeforeLong: 4 };
 const running = (o) => Object.assign({ phase: 'focus', status: 'running', round: 1, remainingMs: 60000, overtimeMs: 0 }, o);
@@ -323,4 +323,26 @@ test('the muted channel is high importance so the alert shows, but has no vibrat
   assert.equal(ch.importance, 4);
   assert.equal(ch.vibration, false);
   assert.ok(!ch.sound || ch.sound === '', 'no sound file');
+});
+
+test('state reports the permission without asking', async () => {
+  const mk = (display) => createNotifier({ plugin: fakePlugin({ checkPermissions() { return Promise.resolve({ display }); } }) });
+  assert.equal(await mk('granted').state(), 'granted');
+  assert.equal(await mk('denied').state(), 'denied');
+  assert.equal(await mk('prompt').state(), 'prompt');
+  assert.equal(await mk('prompt-with-rationale').state(), 'prompt');
+  assert.equal(await mk('what').state(), 'unknown');
+  assert.equal(await createNotifier({ plugin: null }).state(), 'unknown');
+  const p = fakePlugin();
+  await createNotifier({ plugin: p }).state();
+  assert.equal(names(p).includes('requestPermissions'), false);
+  assert.equal(await createNotifier({ plugin: { checkPermissions() { return Promise.reject(new Error('no')); } } }).state(), 'unknown');
+});
+
+test('the offer is made only while the question is still open and we have not asked yet', () => {
+  assert.equal(shouldOfferNotifications('prompt', false), true);
+  assert.equal(shouldOfferNotifications('prompt', true), false);
+  assert.equal(shouldOfferNotifications('granted', false), false);
+  assert.equal(shouldOfferNotifications('denied', false), false);
+  assert.equal(shouldOfferNotifications('unknown', false), false);
 });

@@ -152,10 +152,24 @@
       return false;
     }
 
-    return { sync, askOnce };
+    // The permission as it is now, without asking: 'granted', 'denied', 'prompt' (not answered) or 'unknown'.
+    async function state() {
+      if (!plugin) return 'unknown';
+      const res = await call('checkPermissions');
+      const d = res && res.display;
+      if (d === 'granted' || d === 'denied') return d;
+      return typeof d === 'string' && d.indexOf('prompt') === 0 ? 'prompt' : 'unknown';
+    }
+
+    return { sync, askOnce, state };
   }
 
-  const api = { ALERT_TEXT, planAlerts, isNativeApp, localNotificationsPlugin, alarmSoundPlugin, createNotifier };
+  // Kamatis offers to ask only while the question is still open and he has not asked before.
+  function shouldOfferNotifications(state, asked) {
+    return state === 'prompt' && !asked;
+  }
+
+  const api = { shouldOfferNotifications, ALERT_TEXT, planAlerts, isNativeApp, localNotificationsPlugin, alarmSoundPlugin, createNotifier };
   root.PB = Object.assign(root.PB || {}, api);
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

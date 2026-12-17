@@ -6,10 +6,12 @@
     tl: {
       greeting: 'Tara, trabaho na.',
       reset: 'Burahin lahat? Pati settings at streak mo, balik sa umpisa.',
+      notifyOff: 'Naka-off ang notifications, kaya di kita makakalabit. I-on mo sa settings ng phone.',
     },
     en: {
       greeting: 'Alright. Let\'s get to work.',
       reset: 'Erase everything? Your settings and streak go back to zero.',
+      notifyOff: "Notifications are off, so I can't nudge you. Turn them on in your phone's settings.",
     },
   };
 

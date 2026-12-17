@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { MOODS, LINES } = require('../lines.js');
 const { LINES_EN } = require('../lines-en.js');
 
-const CURSE = /\b(damn|hell|crap|ass|shit|pissed)\b/i;
+const CURSE = /\b(damn|hell|crap|ass|shit|bullshit|pissed)\b/i;
 const NEAR = /\b(freaking|frickin|frick|heck|dang|darn|effing|fuck\w*|fck)\b/i;
 const FILIPINO = /\b(na|ka|ang|mo|ko|lang|naman|ba|sa|tayo|uy|charot|po|ikaw|ako|hindi|sige|tara|resibo)\b/i;
 

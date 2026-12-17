@@ -39,3 +39,14 @@ test('UI text exists in both languages', () => {
     assert.ok(!JSON.stringify(UI_TEXT[l]).includes('—'));
   }
 });
+
+test('the notifications-off text exists in both languages, short and without em dashes', () => {
+  for (const lang of ['tl', 'en']) {
+    for (const k of ['notifyOff']) {
+      const s = UI_TEXT[lang][k];
+      assert.ok(typeof s === 'string' && s.length > 0, lang + ' ' + k);
+      assert.ok(!s.includes('\u2014'), lang + ' ' + k);
+      assert.ok(s.length <= 110, lang + ' ' + k + ' is too long for a bubble');
+    }
+  }
+});

@@ -53,6 +53,7 @@
     // Phone alerts: only in the Android app. On the website the notifier has no plugin and does nothing.
     const native = PB.isNativeApp(root);
     let notifyAsked = saved.notifyAsked === true;
+    let notifyTold = saved.notifyTold === true; // Kamatis already said the notifications are off
     const notifier = PB.createNotifier({
       plugin: native ? PB.localNotificationsPlugin(root) : null,
       sound: native ? PB.alarmSoundPlugin(root) : null,
@@ -62,7 +63,7 @@
 
     function save() {
       try {
-        root.localStorage.setItem(KEY, JSON.stringify({ durations, stats: buddy.getStats(), muted, spicy, auto, lang, notifyAsked }));
+        root.localStorage.setItem(KEY, JSON.stringify({ durations, stats: buddy.getStats(), muted, spicy, auto, lang, notifyAsked, notifyTold }));
       } catch (e) { /* storage may be blocked */ }
     }
 
@@ -97,6 +98,25 @@
         });
         el.comebacks.appendChild(b);
       }
+    }
+
+    // After a refusal Kamatis says so once, because without the permission no alarm can show.
+    function tellIfOff() {
+      return notifier.state().then((st) => {
+        if (st !== 'granted' && st !== 'unknown' && notifyAsked && !notifyTold) {
+          notifyTold = true;
+          save();
+          clearComebacks();
+          el.bubble.textContent = PB.UI_TEXT[spoken()].notifyOff;
+          PB.renderFace(el.face, 'sleepy');
+        }
+      });
+    }
+    // Android app only. On open, ask for the notification permission straight away (once).
+    function askForNotifications() {
+      notifier.state().then((st) => {
+        if (PB.shouldOfferNotifications(st, notifyAsked)) notifier.askOnce().then(tellIfOff);
+      });
     }
 
     // Every event goes to the buddy (so stats stay right), but only the last reaction
@@ -184,7 +204,7 @@
 
     el.main.addEventListener('click', () => {
       const s = timer.getState();
-      if (s.status !== 'running') notifier.askOnce();
+      if (s.status !== 'running') notifier.askOnce().then(tellIfOff);
       run(s.status === 'running' ? timer.pause() : s.status === 'paused' ? timer.resume() : timer.start());
     });
     el.skip.addEventListener('click', () => run(timer.skip()));
@@ -244,6 +264,7 @@
     }
     save();
     render();
+    if (native) askForNotifications();
 
     root.setInterval(() => tickAll(), 250);
     doc.addEventListener('visibilitychange', () => {
