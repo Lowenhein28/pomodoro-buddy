@@ -3,3 +3,8 @@ AI_CONTEXT.md
 .wrangler/
 node_modules/
 www/
+
+# Android signing: never commit keys or passwords
+android/keystore.properties
+*.jks
+*.keystore
