@@ -33,7 +33,7 @@ public class AlarmSoundService extends Service {
         channel.setSound(null, null);
         manager.createNotificationChannel(channel);
         Notification notification = new Notification.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_stat_kamatis)
             .setContentTitle("Kamatis")
             .build();
         ServiceCompat.startForeground(this, 1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);

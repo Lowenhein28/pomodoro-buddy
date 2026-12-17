@@ -4,6 +4,7 @@
   "webDir": "www",
   "plugins": {
     "LocalNotifications": {
+      "smallIcon": "ic_stat_kamatis",
       "iconColor": "#D9482F"
     }
   }
