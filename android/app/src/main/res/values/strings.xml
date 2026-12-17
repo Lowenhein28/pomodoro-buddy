@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kamatis</string>
+    <string name="title_activity_main">Kamatis</string>
+    <string name="package_name">com.biglaanlabs.kamatis</string>
+    <string name="custom_url_scheme">com.biglaanlabs.kamatis</string>
+</resources>

@@ -1,0 +1,10 @@
+{
+  "appId": "com.biglaanlabs.kamatis",
+  "appName": "Kamatis",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#D9482F"
+    }
+  }
+}
