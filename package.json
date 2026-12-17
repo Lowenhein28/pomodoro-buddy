@@ -1,0 +1,19 @@
+{
+  "name": "kamatis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kamatis Pomodoro. The website needs no build; this file is only for the Android app.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build:web": "node scripts/build-web.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}

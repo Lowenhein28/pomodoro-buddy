@@ -1,3 +1,5 @@
 .superpowers/
 AI_CONTEXT.md
 .wrangler/
+node_modules/
+www/

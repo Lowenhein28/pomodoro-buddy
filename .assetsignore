@@ -9,3 +9,12 @@ wrangler.jsonc
 docs
 tests
 *.md
+package.json
+package-lock.json
+node_modules
+www
+android
+scripts
+capacitor.config.json
+.github
+assets
