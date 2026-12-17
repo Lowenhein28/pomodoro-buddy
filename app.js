@@ -50,10 +50,18 @@
     PB.say = say;
     const sound = PB.createSound();
     sound.setMuted(muted);
+    // Phone alerts: only in the Android app. On the website the notifier has no plugin and does nothing.
+    const native = PB.isNativeApp(root);
+    let notifyAsked = saved.notifyAsked === true;
+    const notifier = PB.createNotifier({
+      plugin: native ? PB.localNotificationsPlugin(root) : null,
+      asked: notifyAsked,
+      onAsked: () => { notifyAsked = true; save(); },
+    });
 
     function save() {
       try {
-        root.localStorage.setItem(KEY, JSON.stringify({ durations, stats: buddy.getStats(), muted, spicy, auto, lang }));
+        root.localStorage.setItem(KEY, JSON.stringify({ durations, stats: buddy.getStats(), muted, spicy, auto, lang, notifyAsked }));
       } catch (e) { /* storage may be blocked */ }
     }
 
@@ -127,6 +135,7 @@
         if (mark) delay = mark * 60000 - s.overtimeMs;
       }
       if (delay !== null) wake = root.setTimeout(tickAll, delay + 30);
+      notifier.sync(PB.planAlerts({ state: s, now: Date.now(), durations, auto, lang: spoken() }), { muted });
     }
 
     // Drain the clock: one tick makes one phase change, a long sleep needs several.
@@ -174,6 +183,7 @@
 
     el.main.addEventListener('click', () => {
       const s = timer.getState();
+      if (s.status !== 'running') notifier.askOnce();
       run(s.status === 'running' ? timer.pause() : s.status === 'paused' ? timer.resume() : timer.start());
     });
     el.skip.addEventListener('click', () => run(timer.skip()));
@@ -184,6 +194,7 @@
       muted = !muted;
       sound.setMuted(muted);
       save();
+      schedule();
       render();
     });
 
@@ -212,6 +223,7 @@
       }
       fillInputs();
       save();
+      schedule();
       render();
       el.dialog.close();
     });
@@ -239,7 +251,7 @@
 
     // Install and offline support. Browsers only allow it on a real web address, not file://.
     const nav = root.navigator;
-    if (nav && 'serviceWorker' in nav && /^https?:$/.test(root.location.protocol)) {
+    if (!native && nav && 'serviceWorker' in nav && /^https?:$/.test(root.location.protocol)) {
       nav.serviceWorker.register('sw.js').catch(() => { /* still works, just not offline */ });
     }
   }
